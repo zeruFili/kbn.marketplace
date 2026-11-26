@@ -98,12 +98,10 @@ function truncateToWords(
 
 function PublicContentPage({
   page,
-  onBack,
   onSelectCompany,
   onSelectContent,
 }: {
   page: PublicPage
-  onBack: () => void
   onSelectCompany: (company: Company) => void
   onSelectContent: (selection: PublicSelection) => void
 }) {
@@ -187,7 +185,6 @@ function PublicContentPage({
     return (
       <CompaniesPage
         title="Companies"
-        onBack={onBack}
         onSelectCompany={onSelectCompany}
       />
     )
@@ -240,12 +237,6 @@ function PublicContentPage({
     <main className="min-h-screen bg-[var(--surface-alt)]">
       <div className="bg-[var(--brand-dark)] py-12 md:py-16">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 text-white/80 hover:text-white text-sm font-medium mb-6 cursor-pointer"
-          >
-            <span aria-hidden="true">←</span> Back to Home
-          </button>
           <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent)] mb-3">
             KBN Community
           </p>
@@ -1346,7 +1337,6 @@ function PublicPageWrapper({ page }: { page: PublicPage }) {
       ) : (
         <PublicContentPage
           page={page}
-          onBack={() => navigate("/")}
           onSelectCompany={(company) => {
             navigate(`/companies/${company.id}`)
           }}

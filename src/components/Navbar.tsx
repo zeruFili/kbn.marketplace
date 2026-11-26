@@ -36,7 +36,6 @@ export default function Navbar({
   onPublicPage?: (page: PublicPage) => void
   onDashboard?: () => void
   onCreateBusiness?: () => void
-  showRegisterButton?: boolean
 } = {}) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()

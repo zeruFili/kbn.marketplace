@@ -9,11 +9,9 @@ import type { Company } from "../data/companies"
 
 export default function CompaniesPage({
   title = "All Members",
-  onBack,
   onSelectCompany,
 }: {
   title?: string
-  onBack?: () => void
   onSelectCompany?: (c: Company) => void
 } = {}) {
   const navigate = useNavigate()
@@ -60,11 +58,6 @@ export default function CompaniesPage({
     return result
   }, [allCompanies, dirSearch, dirSort])
 
-  const handleBack = () => {
-    if (onBack) onBack()
-    else navigate("/")
-  }
-
   const handleCardClick = (company: Company) => {
     if (onSelectCompany) onSelectCompany(company)
     else navigate(`/companies/${company.id}`)
@@ -76,25 +69,6 @@ export default function CompaniesPage({
 
       <div className="bg-[var(--brand-dark)] py-8 md:py-12">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
-          <button
-            onClick={handleBack}
-            className="flex items-center gap-2 bg-white/10 backdrop-blur-md text-white text-sm font-medium px-4 py-2.5 rounded-xl border border-white/15 hover:bg-white/20 transition-all mb-6 cursor-pointer"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              />
-            </svg>
-            Back to Home
-          </button>
           <h1 className="font-serif text-3xl md:text-5xl text-white mb-3">
             {title}
           </h1>
