@@ -154,14 +154,20 @@ function getCategoryColor(cat: string): string {
 function CompanyCard({
   company,
   onClick,
+  dynamicHeight = false,
 }: {
   company: Company
   onClick: () => void
+  dynamicHeight?: boolean
 }) {
+  const hasDescription = Boolean(company.description?.trim())
+
   return (
     <article
       onClick={onClick}
-      className="card-hover bg-[var(--surface)] rounded-2xl border border-[var(--border-light)] overflow-hidden cursor-pointer group flex flex-col h-full"
+      className={`card-hover bg-[var(--surface)] rounded-2xl border border-[var(--border-light)] overflow-hidden cursor-pointer group flex flex-col ${
+        dynamicHeight ? "" : "h-full"
+      }`}
     >
       <CompanyCardMedia
         name={company.name}
@@ -174,7 +180,9 @@ function CompanyCard({
         logoSize="sm"
         hoverZoom
       />
-      <div className="p-5 flex-1 flex flex-col">
+      <div
+        className={`flex flex-col ${dynamicHeight ? "p-4" : "p-5 flex-1"}`}
+      >
         <div className="flex items-center gap-2 mb-2 min-w-0">
           <span
             className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${getCategoryColor(company.category)}`}
@@ -207,17 +215,31 @@ function CompanyCard({
             </span>
           </span>
         </div>
-        <h3 className="font-semibold text-[var(--text-primary)] text-[15px] leading-tight mb-1.5 truncate group-hover:text-[var(--brand)] transition-colors">
+        <h3
+          className={`font-semibold text-[var(--text-primary)] text-[15px] leading-tight truncate group-hover:text-[var(--brand)] transition-colors ${
+            dynamicHeight && !hasDescription ? "" : "mb-1.5"
+          }`}
+        >
           {company.name}
         </h3>
-        <p className="text-xs text-[var(--text-tertiary)] leading-relaxed mb-4 line-clamp-2 min-h-[2.45rem]">
-          {company.description}
-        </p>
-        <div className="mt-auto flex items-center justify-end">
-          <span className="text-xs font-medium text-[var(--brand)] opacity-0 group-hover:opacity-100 transition-all duration-200 translate-x-1 group-hover:translate-x-0">
-            View →
-          </span>
-        </div>
+        {dynamicHeight ? (
+          hasDescription && (
+            <p className="text-xs text-[var(--text-tertiary)] leading-relaxed">
+              {company.description}
+            </p>
+          )
+        ) : (
+          <>
+            <p className="text-xs text-[var(--text-tertiary)] leading-relaxed mb-4 line-clamp-2 min-h-[2.45rem]">
+              {company.description}
+            </p>
+            <div className="mt-auto flex items-center justify-end">
+              <span className="text-xs font-medium text-[var(--brand)] opacity-0 group-hover:opacity-100 transition-all duration-200 translate-x-1 group-hover:translate-x-0">
+                View →
+              </span>
+            </div>
+          </>
+        )}
       </div>
     </article>
   )

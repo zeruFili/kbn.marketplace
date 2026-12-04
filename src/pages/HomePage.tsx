@@ -277,7 +277,7 @@ export default function HomePage() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate("/dashboard/professional/register")}
+                onClick={() => navigate("/professionals/new")}
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[var(--brand-light)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] sm:w-auto cursor-pointer"
               >
                 <svg

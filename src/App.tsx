@@ -1469,12 +1469,20 @@ export default function App() {
           }
         />
 
-        {/* Professionals Directory */}
+        {/* Professionals Directory & Registration */}
         <Route
           path="/professionals"
           element={
             <ProtectedRoute>
               <ProfessionalsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/professionals/new"
+          element={
+            <ProtectedRoute>
+              <UserProfessionalPage standalone initialMode="register" />
             </ProtectedRoute>
           }
         />

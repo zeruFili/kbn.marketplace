@@ -383,14 +383,25 @@ export default function AdminProfessionalDetailsPage() {
                 {profile.phone_number || "—"}
               </p>
             </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Website
-              </p>
-              <p className="text-sm text-[var(--text-primary)] mt-1">
-                {profile.website || "—"}
-              </p>
-            </div>
+            {profile.website && profile.website.trim() && (
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Website
+                </p>
+                <a
+                  href={
+                    profile.website.startsWith("http")
+                      ? profile.website
+                      : `https://${profile.website}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-[var(--brand)] hover:underline mt-1 inline-block truncate max-w-full"
+                >
+                  {profile.website}
+                </a>
+              </div>
+            )}
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
                 Location

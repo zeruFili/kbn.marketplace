@@ -132,15 +132,15 @@ export default function ProfessionalsPage() {
           ) : (
             <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border-light)] overflow-hidden">
               <div className="bg-gradient-to-r from-[var(--brand-dark)] via-[#162746] to-[var(--brand)] p-6 sm:p-8 text-white">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
                       alt={fullName}
-                      className="w-20 h-20 rounded-2xl object-cover ring-2 ring-white/20 shrink-0"
+                      className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover object-center ring-2 ring-white/25 shadow-lg shrink-0"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-2xl bg-white/15 flex items-center justify-center text-2xl font-bold shrink-0">
+                    <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl bg-white/15 flex items-center justify-center text-4xl font-bold shrink-0">
                       {fullName.charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -198,11 +198,11 @@ export default function ProfessionalsPage() {
                       {selected.phone_number || "—"}
                     </p>
                   </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                      Website
-                    </p>
-                    {selected.website ? (
+                  {selected.website && selected.website.trim() && (
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+                        Website
+                      </p>
                       <a
                         href={
                           selected.website.startsWith("http")
@@ -215,12 +215,8 @@ export default function ProfessionalsPage() {
                       >
                         {selected.website}
                       </a>
-                    ) : (
-                      <p className="text-sm text-[var(--text-primary)] mt-1">
-                        —
-                      </p>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
 
                 {Array.isArray(selected.educational_background) &&
@@ -276,24 +272,23 @@ export default function ProfessionalsPage() {
     <div className="min-h-screen bg-[var(--surface-alt)]">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 md:px-8 py-8 sm:py-10 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="bg-[var(--brand-dark)] py-8 md:py-12">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent-dark)]">
+            <p className="text-xs font-bold uppercase tracking-widest text-[var(--accent)] mb-2">
               Directory
             </p>
-            <h1 className="font-serif text-3xl sm:text-4xl text-[var(--text-primary)] font-bold mt-1">
+            <h1 className="font-serif text-3xl md:text-5xl text-white mb-3">
               Professionals
             </h1>
-            <p className="text-sm text-[var(--text-secondary)] mt-1">
-              Connect with vetted Christian professionals across law, medicine,
-              finance, engineering, and more.
+            <p className="text-[#94A3B8] text-lg max-w-2xl">
+              Connect with vetted Christian professionals across industries.
             </p>
           </div>
-          <p className="text-xs font-medium text-[var(--text-tertiary)]">
-            {total} {total === 1 ? "professional" : "professionals"} available
-          </p>
         </div>
+      </div>
+
+      <main className="max-w-7xl mx-auto px-4 md:px-8 py-8 space-y-8">
 
         {/* Search & Category Filter */}
         <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border-light)] p-4 flex flex-col sm:flex-row gap-3">
@@ -304,21 +299,36 @@ export default function ProfessionalsPage() {
             placeholder="Search by name, title, location..."
             className="flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] text-sm text-[var(--text-primary)]"
           />
-          <select
-            value={categoryId}
-            onChange={(e) => {
-              setCategoryId(e.target.value)
-              setPage(1)
-            }}
-            className="sm:w-64 px-4 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] text-sm text-[var(--text-primary)]"
-          >
-            <option value="">All Professional Categories</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+          <div className="relative sm:w-64 shrink-0">
+            <select
+              value={categoryId}
+              onChange={(e) => {
+                setCategoryId(e.target.value)
+                setPage(1)
+              }}
+              className="w-full appearance-none pl-4 pr-10 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] text-sm text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
+            >
+              <option value="">All Professional Categories</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+            <svg
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </div>
         </div>
 
         {loading ? (
@@ -365,15 +375,15 @@ export default function ProfessionalsPage() {
                     className="bg-[var(--surface)] rounded-2xl border border-[var(--border-light)] hover:border-[var(--brand)]/40 p-5 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4"
                   >
                     <div className="space-y-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-4">
                         {avatarUrl ? (
                           <img
                             src={avatarUrl}
                             alt={fullName}
-                            className="w-12 h-12 rounded-xl object-cover border border-[var(--border-light)] shrink-0"
+                            className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover object-center border border-[var(--border-light)] shrink-0"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-xl bg-[var(--brand)] text-white font-bold flex items-center justify-center shrink-0">
+                          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[var(--brand)] text-white text-2xl font-bold flex items-center justify-center shrink-0">
                             {fullName.charAt(0).toUpperCase()}
                           </div>
                         )}
@@ -394,12 +404,9 @@ export default function ProfessionalsPage() {
                       )}
                     </div>
 
-                    <div className="pt-3 border-t border-[var(--border-light)] flex items-center justify-between text-xs text-[var(--text-tertiary)]">
-                      <span className="truncate">
+                    <div className="pt-1 flex items-center justify-between text-xs text-[var(--text-tertiary)]">
+                      <span className="truncate font-semibold text-[var(--accent-dark)] dark:text-[var(--accent)]">
                         {prof.category?.name || "Professional"}
-                      </span>
-                      <span className="shrink-0 font-semibold text-[var(--brand)]">
-                        View Profile →
                       </span>
                     </div>
                   </div>

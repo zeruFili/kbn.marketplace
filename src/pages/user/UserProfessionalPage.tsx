@@ -85,6 +85,7 @@ interface ProfessionalFormState {
   website: string
   location: string
   address: string
+  social_media: { platform: string; link: string }[]
 }
 
 function buildInitialForm(
@@ -108,13 +109,21 @@ function buildInitialForm(
     website: profile?.website || "",
     location: profile?.location || "",
     address: profile?.address || "",
+    social_media: Array.isArray(profile?.social_media)
+      ? profile.social_media.map((sm) => ({
+          platform: sm.platform,
+          link: sm.link,
+        }))
+      : [],
   }
 }
 
 export default function UserProfessionalPage({
   initialMode,
+  standalone = false,
 }: {
   initialMode?: "register" | "view"
+  standalone?: boolean
 }) {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -141,7 +150,11 @@ export default function UserProfessionalPage({
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
-  // Social Media State
+  // Form Social Media Input State
+  const [formSocialPlatform, setFormSocialPlatform] = useState("linkedin")
+  const [formSocialLink, setFormSocialLink] = useState("")
+
+  // Social Media State (View Mode quick add)
   const [socialPlatform, setSocialPlatform] = useState("linkedin")
   const [socialLink, setSocialLink] = useState("")
   const [socialSaving, setSocialSaving] = useState(false)
@@ -213,6 +226,32 @@ export default function UserProfessionalPage({
     updateField(
       "educational_background",
       form.educational_background.filter((_, i) => i !== idx),
+    )
+  }
+
+  const handleAddFormSocialMedia = () => {
+    const trimmed = formSocialLink.trim()
+    if (!trimmed) return
+    const existingIdx = form.social_media.findIndex(
+      (sm) => sm.platform === formSocialPlatform,
+    )
+    if (existingIdx >= 0) {
+      const next = [...form.social_media]
+      next[existingIdx] = { platform: formSocialPlatform, link: trimmed }
+      updateField("social_media", next)
+    } else {
+      updateField("social_media", [
+        ...form.social_media,
+        { platform: formSocialPlatform, link: trimmed },
+      ])
+    }
+    setFormSocialLink("")
+  }
+
+  const handleRemoveFormSocialMedia = (platform: string) => {
+    updateField(
+      "social_media",
+      form.social_media.filter((sm) => sm.platform !== platform),
     )
   }
 
@@ -295,14 +334,23 @@ export default function UserProfessionalPage({
       if (form.email.trim() || profile) {
         formData.append("email", form.email.trim())
       }
-      if (form.website.trim() || profile) {
+      if (form.website.trim()) {
         formData.append("website", form.website.trim())
+      } else if (profile) {
+        formData.append("website", "")
       }
       if (form.location.trim() || profile) {
         formData.append("location", form.location.trim())
       }
       if (form.address.trim() || profile) {
         formData.append("address", form.address.trim())
+      }
+
+      const validSocialLinks = form.social_media
+        .map((sm) => ({ platform: sm.platform, link: sm.link.trim() }))
+        .filter((sm) => sm.link.length > 0)
+      if (validSocialLinks.length > 0 || profile) {
+        formData.append("social_media", JSON.stringify(validSocialLinks))
       }
 
       if (imageFile) {
@@ -351,7 +399,7 @@ export default function UserProfessionalPage({
         )
         setEditing(false)
         setSuccessMessage("Professional profile registered successfully!")
-        if (initialMode === "register") {
+        if (initialMode === "register" && !standalone) {
           navigate("/dashboard/professional", { replace: true })
         }
       }
@@ -430,8 +478,20 @@ export default function UserProfessionalPage({
     profile?.license_document_url,
   )
 
-  return (
+  const content = (
     <div className="space-y-6 animate-fade-in">
+      {standalone && (
+        <div className="flex items-center justify-between mb-2">
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            <span>←</span> Home
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -589,11 +649,11 @@ export default function UserProfessionalPage({
                     {profile.phone_number || "—"}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                    Website
-                  </p>
-                  {profile.website ? (
+                {profile.website && profile.website.trim() && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+                      Website
+                    </p>
                     <a
                       href={
                         profile.website.startsWith("http")
@@ -606,10 +666,8 @@ export default function UserProfessionalPage({
                     >
                       {profile.website}
                     </a>
-                  ) : (
-                    <p className="text-sm text-[var(--text-primary)] mt-1">—</p>
-                  )}
-                </div>
+                  </div>
+                )}
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
                     Location
@@ -718,17 +776,32 @@ export default function UserProfessionalPage({
               onSubmit={handleSaveSocialMedia}
               className="flex flex-col sm:flex-row gap-3"
             >
-              <select
-                value={socialPlatform}
-                onChange={(e) => setSocialPlatform(e.target.value)}
-                className="px-3.5 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] text-sm text-[var(--text-primary)]"
-              >
-                {SOCIAL_PLATFORMS.map((p) => (
-                  <option key={p.value} value={p.value}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
+              <div className="relative sm:w-44 shrink-0">
+                <select
+                  value={socialPlatform}
+                  onChange={(e) => setSocialPlatform(e.target.value)}
+                  className="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] text-sm text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
+                >
+                  {SOCIAL_PLATFORMS.map((p) => (
+                    <option key={p.value} value={p.value}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </div>
               <input
                 type="text"
                 value={socialLink}
@@ -847,7 +920,7 @@ export default function UserProfessionalPage({
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                Website
+                Website <span className="text-[var(--text-tertiary)] font-normal lowercase">(optional)</span>
               </label>
               <input
                 type="text"
@@ -943,6 +1016,101 @@ export default function UserProfessionalPage({
                       ✕
                     </button>
                   </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Social Media Links in Registration & Edit Form */}
+          <div className="pt-2 border-t border-[var(--border-light)] space-y-3">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                Professional Social Media Links{" "}
+                <span className="text-[var(--text-tertiary)] font-normal lowercase">
+                  (optional)
+                </span>
+              </label>
+              <p className="text-xs text-[var(--text-tertiary)] mt-0.5">
+                Add links to your LinkedIn, Telegram, or other professional profiles.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative sm:w-44 shrink-0">
+                <select
+                  value={formSocialPlatform}
+                  onChange={(e) => setFormSocialPlatform(e.target.value)}
+                  className="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] text-sm text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
+                >
+                  {SOCIAL_PLATFORMS.map((p) => (
+                    <option key={p.value} value={p.value}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </div>
+              <input
+                type="text"
+                value={formSocialLink}
+                onChange={(e) => setFormSocialLink(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault()
+                    handleAddFormSocialMedia()
+                  }
+                }}
+                placeholder="https://linkedin.com/in/your-profile"
+                className="flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] text-sm text-[var(--text-primary)]"
+              />
+              <button
+                type="button"
+                onClick={handleAddFormSocialMedia}
+                disabled={!formSocialLink.trim()}
+                className="px-4 py-2.5 rounded-xl border border-[var(--border-default)] text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-alt)] disabled:opacity-50 cursor-pointer"
+              >
+                Add Link
+              </button>
+            </div>
+
+            {form.social_media.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {form.social_media.map((sm) => (
+                  <div
+                    key={sm.platform}
+                    className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[var(--surface-alt)] border border-[var(--border-light)]"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <PlatformIcon platform={sm.platform} />
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase text-[var(--text-tertiary)]">
+                          {sm.platform}
+                        </p>
+                        <p className="text-xs text-[var(--text-primary)] truncate">
+                          {sm.link}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFormSocialMedia(sm.platform)}
+                      className="text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer shrink-0"
+                    >
+                      Remove
+                    </button>
+                  </div>
                 ))}
               </div>
             )}
@@ -1077,4 +1245,14 @@ export default function UserProfessionalPage({
       )}
     </div>
   )
+
+  if (standalone) {
+    return (
+      <div className="min-h-screen bg-[var(--surface-alt)] py-10 px-4 md:px-8">
+        <div className="max-w-3xl mx-auto">{content}</div>
+      </div>
+    )
+  }
+
+  return content
 }

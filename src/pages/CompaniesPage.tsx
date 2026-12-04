@@ -5,6 +5,10 @@ import { CompanyCard } from "../components/CompanyProfile"
 import {
   fetchCompanies,
 } from "../api/companyApi"
+import {
+  fetchActiveCategoriesApi,
+  type CategoryApiItem,
+} from "../api/categoryApi"
 import type { Company } from "../data/companies"
 
 export default function CompaniesPage({
@@ -16,16 +20,27 @@ export default function CompaniesPage({
 } = {}) {
   const navigate = useNavigate()
   const [dirSearch, setDirSearch] = useState("")
-  const [dirSort, setDirSort] = useState<"rating" | "reviews" | "name">("rating")
+  const [categoryId, setCategoryId] = useState("")
+  const [categories, setCategories] = useState<CategoryApiItem[]>([])
   const [allCompanies, setAllCompanies] = useState<Company[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetchActiveCategoriesApi("company")
+      .then((cats) => setCategories(cats))
+      .catch(() => {})
+  }, [])
 
   const loadData = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
-      const compRes = await fetchCompanies({ limit: 100, is_active: true })
+      const compRes = await fetchCompanies({
+        limit: 100,
+        is_active: true,
+        categoryId: categoryId || undefined,
+      })
       setAllCompanies(compRes.companies)
     } catch (err: unknown) {
       setError(
@@ -34,7 +49,7 @@ export default function CompaniesPage({
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [categoryId])
 
   useEffect(() => {
     loadData()
@@ -48,15 +63,13 @@ export default function CompaniesPage({
         (c) =>
           c.name.toLowerCase().includes(q) ||
           c.description.toLowerCase().includes(q) ||
+          (c.category || "").toLowerCase().includes(q) ||
+          (c.city || "").toLowerCase().includes(q) ||
           c.tags.some((t) => t.toLowerCase().includes(q))
       )
     }
-    if (dirSort === "rating") result.sort((a, b) => b.rating - a.rating)
-    else if (dirSort === "reviews")
-      result.sort((a, b) => b.reviewCount - a.reviewCount)
-    else result.sort((a, b) => a.name.localeCompare(b.name))
     return result
-  }, [allCompanies, dirSearch, dirSort])
+  }, [allCompanies, dirSearch])
 
   const handleCardClick = (company: Company) => {
     if (onSelectCompany) onSelectCompany(company)
@@ -79,10 +92,29 @@ export default function CompaniesPage({
       </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-          <div className="relative flex-1 max-w-md">
+        <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border-light)] p-4 flex flex-col sm:flex-row gap-3 mb-8">
+          <input
+            type="text"
+            placeholder="Search by name, category, location..."
+            value={dirSearch}
+            onChange={(e) => setDirSearch(e.target.value)}
+            className="flex-1 px-4 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] text-sm text-[var(--text-primary)]"
+          />
+          <div className="relative sm:w-64 shrink-0">
+            <select
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="w-full appearance-none pl-4 pr-10 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--surface)] text-sm text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
+            >
+              <option value="">All Business Categories</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
             <svg
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]"
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-tertiary)]"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -91,35 +123,9 @@ export default function CompaniesPage({
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                d="M19 9l-7 7-7-7"
               />
             </svg>
-            <input
-              type="text"
-              placeholder="Search companies..."
-              value={dirSearch}
-              onChange={(e) => setDirSearch(e.target.value)}
-              className="w-full bg-[var(--surface)] border border-[var(--border-default)] rounded-xl py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none focus:ring-2 focus:ring-[var(--brand)]/20 focus:border-[var(--brand)]/50 transition-all"
-            />
-          </div>
-          <div className="flex items-center gap-2 bg-[var(--surface)] border border-[var(--border-default)] rounded-xl p-1">
-            {(["rating", "reviews", "name"] as const).map((opt) => (
-              <button
-                key={opt}
-                onClick={() => setDirSort(opt)}
-                className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  dirSort === opt
-                    ? "bg-[var(--brand)] text-white shadow-sm"
-                    : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {opt === "rating"
-                  ? "Top Rated"
-                  : opt === "reviews"
-                    ? "Most Reviews"
-                    : "A-Z"}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -165,12 +171,13 @@ export default function CompaniesPage({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-stagger">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start animate-stagger">
             {dirFiltered.map((c) => (
               <CompanyCard
                 key={c.id}
                 company={c}
                 onClick={() => handleCardClick(c)}
+                dynamicHeight
               />
             ))}
           </div>
