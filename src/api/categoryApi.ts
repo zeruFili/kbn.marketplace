@@ -6,7 +6,7 @@
 
 import { baseApi } from "./baseApi"
 
-export type CategoryType = "company" | "business"
+export type CategoryType = "company" | "professional" | "business"
 
 export interface CategoryApiItem {
   id: string
@@ -16,6 +16,7 @@ export interface CategoryApiItem {
   icon?: string | null
   is_active: boolean
   company_count?: number
+  professional_count?: number
   created_at?: string
   updated_at?: string | null
 }

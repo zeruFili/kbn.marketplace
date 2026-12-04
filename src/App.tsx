@@ -17,6 +17,7 @@ import HomePage from "./pages/HomePage"
 import MemberSelectionPage from "./pages/MemberSelectionPage"
 import CompaniesPage from "./pages/CompaniesPage"
 import CompanyDetailsPage from "./pages/CompanyDetailsPage"
+import ProfessionalsPage from "./pages/ProfessionalsPage"
 import AddCompanyPage from "./pages/AddCompanyPage"
 import EditCompanyPage from "./pages/EditCompanyPage"
 import DashboardPage from "./pages/DashboardPage"
@@ -27,6 +28,8 @@ import AdminLayout from "./pages/admin/AdminLayout"
 import AdminOverview from "./components/admin/AdminOverview"
 import AdminCompanies from "./components/admin/AdminCompanies"
 import AdminCompanyDetailsPage from "./pages/admin/AdminCompanyDetailsPage"
+import AdminProfessionals from "./components/admin/AdminProfessionals"
+import AdminProfessionalDetailsPage from "./pages/admin/AdminProfessionalDetailsPage"
 import AdminUsers from "./components/admin/AdminUsers"
 import AdminUserDetailsPage from "./pages/admin/AdminUserDetailsPage"
 import AdminUserEditPage from "./pages/admin/AdminUserEditPage"
@@ -42,6 +45,7 @@ import UserLayout from "./pages/user/UserLayout"
 import UserProfilePage from "./pages/user/UserProfilePage"
 import UserProfileEditPage from "./pages/user/UserProfileEditPage"
 import UserBusinessesPage from "./pages/user/UserBusinessesPage"
+import UserProfessionalPage from "./pages/user/UserProfessionalPage"
 import UserPaymentPage from "./pages/user/UserPaymentPage"
 import UserLoveGiftsPage from "./pages/user/UserLoveGiftsPage"
 import LoveGiftPage from "./pages/LoveGiftPage"
@@ -1465,6 +1469,24 @@ export default function App() {
           }
         />
 
+        {/* Professionals Directory */}
+        <Route
+          path="/professionals"
+          element={
+            <ProtectedRoute>
+              <ProfessionalsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/professionals/:id"
+          element={
+            <ProtectedRoute>
+              <ProfessionalsPage />
+            </ProtectedRoute>
+          }
+        />
+
         {/* Public Content Sections (protected from unauthenticated & pending/inactive users) */}
         <Route
           path="/people"
@@ -1550,6 +1572,11 @@ export default function App() {
           <Route path="business/:companyId" element={<UserBusinessesPage />} />
           <Route path="businesses" element={<UserBusinessesPage />} />
           <Route path="businesses/:companyId" element={<UserBusinessesPage />} />
+          <Route path="professional" element={<UserProfessionalPage />} />
+          <Route
+            path="professional/register"
+            element={<UserProfessionalPage initialMode="register" />}
+          />
           <Route path="payment" element={<UserPaymentPage />} />
           <Route path="billing" element={<UserPaymentPage />} />
           <Route path="love-gifts" element={<UserLoveGiftsPage />} />
@@ -1597,6 +1624,11 @@ export default function App() {
             path="companies/:id"
             element={<AdminCompanyDetailsPage />}
           />
+          <Route path="professionals" element={<AdminProfessionals />} />
+          <Route
+            path="professionals/:id"
+            element={<AdminProfessionalDetailsPage />}
+          />
           <Route path="businesses" element={<AdminCompanies />} />
           <Route
             path="businesses/:id"
@@ -1607,7 +1639,18 @@ export default function App() {
           <Route path="users/:id/edit" element={<AdminUserEditPage />} />
           <Route path="payments" element={<AdminPayments />} />
           <Route path="love-gifts" element={<AdminLoveGifts />} />
-          <Route path="categories" element={<AdminCategories />} />
+          <Route
+            path="categories"
+            element={<AdminCategories categoryType="company" />}
+          />
+          <Route
+            path="business-categories"
+            element={<AdminCategories categoryType="company" />}
+          />
+          <Route
+            path="professional-categories"
+            element={<AdminCategories categoryType="professional" />}
+          />
           <Route path="events" element={<AdminContent kind="events" />} />
           <Route path="events/:id" element={<AdminEventDetailsPage />} />
           <Route path="events/:id/edit" element={<AdminEventEditPage />} />
