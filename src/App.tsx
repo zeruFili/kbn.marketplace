@@ -46,6 +46,7 @@ import UserProfilePage from "./pages/user/UserProfilePage"
 import UserProfileEditPage from "./pages/user/UserProfileEditPage"
 import UserBusinessesPage from "./pages/user/UserBusinessesPage"
 import UserProfessionalPage from "./pages/user/UserProfessionalPage"
+import UserArticlesPage from "./pages/user/UserArticlesPage"
 import UserPaymentPage from "./pages/user/UserPaymentPage"
 import UserLoveGiftsPage from "./pages/user/UserLoveGiftsPage"
 import LoveGiftPage from "./pages/LoveGiftPage"
@@ -160,10 +161,13 @@ function PublicContentPage({
           if (active) setLoading(false)
         })
     } else if (page === "articles") {
-      fetchArticles()
+      fetchArticles({ publicOnly: true })
         .then((arts) => {
           if (!active) return
-          setArticles((arts || []).map(mapArticleToUserArticleData))
+          const visible = (arts || []).filter(
+            (a) => a.is_active !== false && a.status?.toLowerCase() === "published"
+          )
+          setArticles(visible.map(mapArticleToUserArticleData))
         })
         .catch((err) => {
           if (!active) return
@@ -1585,6 +1589,7 @@ export default function App() {
             path="professional/register"
             element={<UserProfessionalPage initialMode="register" />}
           />
+          <Route path="articles" element={<UserArticlesPage />} />
           <Route path="payment" element={<UserPaymentPage />} />
           <Route path="billing" element={<UserPaymentPage />} />
           <Route path="love-gifts" element={<UserLoveGiftsPage />} />

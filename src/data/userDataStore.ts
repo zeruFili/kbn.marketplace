@@ -49,8 +49,10 @@ export interface UserArticleData {
   excerpt: string
   content?: string
   author: string
+  authorId?: string
   publishedDate: string
   status: "Published" | "Draft"
+  isActive?: boolean
   visibility: "Public" | "Members only"
 }
 

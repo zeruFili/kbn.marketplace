@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom"
 import {
   fetchArticleById,
   deleteArticleApi,
+  updateArticleActiveStatus,
   type ArticleApiResponse,
 } from "../../api/articlesApi"
 import { resolveAssetUrl } from "../../api/baseApi"
@@ -19,6 +20,7 @@ export default function AdminArticleDetailsPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState("")
+  const [togglingActive, setTogglingActive] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -107,7 +109,21 @@ export default function AdminArticleDetailsPage() {
       })
     : ""
 
+  async function handleToggleActive() {
+    if (!article) return
+    const nextActive = article.is_active === false
+    setTogglingActive(true)
+    const res = await updateArticleActiveStatus(article.id, nextActive)
+    setTogglingActive(false)
+    if (res.success && res.data) {
+      setArticle(res.data)
+    } else if (res.success) {
+      setArticle({ ...article, is_active: nextActive })
+    }
+  }
+
   const isPublished = article.status?.toLowerCase() === "published"
+  const isActive = article.is_active !== false
 
   return (
     <div className="max-w-4xl mx-auto animate-scale-in">
@@ -120,7 +136,7 @@ export default function AdminArticleDetailsPage() {
           <span aria-hidden="true">←</span> Back to list
         </button>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <span
             className={`text-xs font-semibold px-3 py-1 rounded-full ${
               isPublished
@@ -130,6 +146,33 @@ export default function AdminArticleDetailsPage() {
           >
             {isPublished ? "Published" : "Draft"}
           </span>
+
+          <span
+            className={`text-xs font-semibold px-3 py-1 rounded-full ${
+              isActive
+                ? "bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 border border-sky-200 dark:border-sky-800"
+                : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 border border-red-200 dark:border-red-800"
+            }`}
+          >
+            {isActive ? "Active" : "Inactive"}
+          </span>
+
+          <button
+            type="button"
+            disabled={togglingActive}
+            onClick={() => void handleToggleActive()}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
+              isActive
+                ? "border border-red-200 dark:border-red-900/50 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                : "bg-emerald-600 text-white hover:bg-emerald-700"
+            }`}
+          >
+            {togglingActive
+              ? "Updating..."
+              : isActive
+                ? "Deactivate"
+                : "Activate"}
+          </button>
 
           <button
             onClick={() => navigate(`/admin/articles/${article.id}/edit`)}

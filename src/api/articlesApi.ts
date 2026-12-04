@@ -14,6 +14,7 @@ export interface ArticleApiResponse {
   featured_image?: string[] | null
   publication_date: string
   status: "draft" | "published"
+  is_active?: boolean
   excerpt: string
   author_id: string
   author?: {
@@ -34,15 +35,34 @@ export interface ArticleCreationResult {
 /**
  * Fetch all articles from the backend
  */
-export async function fetchArticles(): Promise<ArticleApiResponse[]> {
+export async function fetchArticles(options?: {
+  publicOnly?: boolean
+}): Promise<ArticleApiResponse[]> {
   try {
-    const res = await baseApi.get<ArticleApiResponse[]>("/articles")
+    const endpoint = options?.publicOnly ? "/articles?public=true" : "/articles"
+    const res = await baseApi.get<ArticleApiResponse[]>(endpoint)
     if (res.success && Array.isArray(res.data)) {
       return res.data
     }
     return []
   } catch (err) {
     console.warn("Could not fetch articles from backend:", err)
+    return []
+  }
+}
+
+/**
+ * Fetch articles created by the currently authenticated user
+ */
+export async function fetchMyArticles(): Promise<ArticleApiResponse[]> {
+  try {
+    const res = await baseApi.get<ArticleApiResponse[]>("/articles/my")
+    if (res.success && Array.isArray(res.data)) {
+      return res.data
+    }
+    return []
+  } catch (err) {
+    console.warn("Could not fetch user's articles from backend:", err)
     return []
   }
 }
@@ -135,6 +155,36 @@ export async function deleteArticleApi(
 }
 
 /**
+ * Admin: activate or deactivate an article
+ */
+export async function updateArticleActiveStatus(
+  id: string,
+  isActive: boolean
+): Promise<ArticleCreationResult> {
+  try {
+    const res = await baseApi.patch<ArticleApiResponse>(`/articles/${id}/status`, {
+      is_active: isActive,
+    })
+    return {
+      success: !!res.success,
+      data: res.data,
+      message:
+        res.message ||
+        `Article ${isActive ? "activated" : "deactivated"} successfully`,
+    }
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error
+        ? err.message
+        : "Failed to update article active status. Please try again."
+    return {
+      success: false,
+      message,
+    }
+  }
+}
+
+/**
  * Format raw backend article entity to UserArticleData used across frontend cards and lists
  */
 export function mapArticleToUserArticleData(article: ArticleApiResponse): UserArticleData {
@@ -162,9 +212,11 @@ export function mapArticleToUserArticleData(article: ArticleApiResponse): UserAr
     topic: article.topic || "General",
     excerpt: article.excerpt,
     content: article.excerpt,
-    author: article.author?.full_name || "Kingdom Builders Admin",
+    author: article.author?.full_name || "Kingdom Builders Member",
+    authorId: article.author_id,
     publishedDate: formattedDate || article.publication_date,
     status: article.status?.toLowerCase() === "published" ? "Published" : "Draft",
+    isActive: article.is_active !== false,
     visibility: "Public",
   }
 }

@@ -11,6 +11,7 @@ import {
   mapEventToUserEventData,
   fetchArticles,
   createArticle,
+  updateArticleActiveStatus,
   mapArticleToUserArticleData,
 } from "../../api"
 
@@ -26,6 +27,8 @@ export default function AdminContent({ kind }: { kind: ContentKind }) {
 
   const [adding, setAdding] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [togglingId, setTogglingId] = useState<string | null>(null)
+  const [activeFilter, setActiveFilter] = useState<"all" | "active" | "inactive">("all")
 
   const [items, setItems] = useState<ContentItem[]>([])
 
@@ -78,8 +81,33 @@ export default function AdminContent({ kind }: { kind: ContentKind }) {
     setAdding(false)
   }
 
+  async function handleToggleArticleActive(
+    e: React.MouseEvent,
+    article: UserArticleData
+  ) {
+    e.stopPropagation()
+    const nextActive = article.isActive === false
+    setTogglingId(article.id)
+    const res = await updateArticleActiveStatus(article.id, nextActive)
+    setTogglingId(null)
+    if (res.success) {
+      setItems((current) =>
+        current.map((item) =>
+          item.id === article.id && !("eventType" in item)
+            ? { ...item, isActive: nextActive }
+            : item
+        )
+      )
+    }
+  }
+
   const filtered = items.filter((item) => {
     if (status !== "all" && item.status !== status) return false
+    if (kind === "articles" && !("eventType" in item)) {
+      const isActive = item.isActive !== false
+      if (activeFilter === "active" && !isActive) return false
+      if (activeFilter === "inactive" && isActive) return false
+    }
 
     if (!search) return true
 
@@ -161,20 +189,43 @@ export default function AdminContent({ kind }: { kind: ContentKind }) {
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <div className="flex items-center gap-1 bg-[var(--surface)] border border-[var(--border-light)] rounded-xl p-1 w-fit">
-          {(["all", "Published", "Draft"] as const).map((option) => (
-            <button
-              key={option}
-              onClick={() => setStatus(option)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                status === option
-                  ? "bg-[var(--brand)] text-white"
-                  : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              {option === "all" ? "All" : option}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 bg-[var(--surface)] border border-[var(--border-light)] rounded-xl p-1 w-fit">
+            {(["all", "Published", "Draft"] as const).map((option) => (
+              <button
+                key={option}
+                onClick={() => setStatus(option)}
+                className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  status === option
+                    ? "bg-[var(--brand)] text-white"
+                    : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {option === "all" ? "All" : option}
+              </button>
+            ))}
+          </div>
+          {kind === "articles" && (
+            <div className="flex items-center gap-1 bg-[var(--surface)] border border-[var(--border-light)] rounded-xl p-1 w-fit">
+              {(["all", "active", "inactive"] as const).map((option) => (
+                <button
+                  key={option}
+                  onClick={() => setActiveFilter(option)}
+                  className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    activeFilter === option
+                      ? "bg-[var(--accent)] text-[var(--brand-dark)] font-semibold"
+                      : "text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {option === "all"
+                    ? "All Visibility"
+                    : option === "active"
+                      ? "Active"
+                      : "Inactive"}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <input
           type="search"
@@ -226,19 +277,37 @@ export default function AdminContent({ kind }: { kind: ContentKind }) {
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-dark)]">
                     {"eventType" in item ? item.eventType : item.topic}
                   </p>
-                  <span
-                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                      item.status === "Published"
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                        : "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
-                    }`}
-                  >
-                    {item.status}
-                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                        item.status === "Published"
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                          : "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                    {!("eventType" in item) && (
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          item.isActive !== false
+                            ? "bg-sky-100 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300"
+                            : "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300"
+                        }`}
+                      >
+                        {item.isActive !== false ? "Active" : "Inactive"}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <h2 className="font-serif text-xl text-[var(--text-primary)] leading-tight">
                   {item.title}
                 </h2>
+                {!("eventType" in item) && (
+                  <p className="text-xs text-[var(--text-tertiary)] mt-1.5">
+                    By {item.author}
+                  </p>
+                )}
                 <p className="text-sm text-[var(--text-secondary)] leading-relaxed mt-3 line-clamp-3">
                   {"eventType" in item ? item.description : item.excerpt}
                 </p>
@@ -249,7 +318,7 @@ export default function AdminContent({ kind }: { kind: ContentKind }) {
                     </svg>
                     {"eventType" in item ? item.startDate : item.publishedDate}
                   </span>
-                  {"eventType" in item && (
+                  {"eventType" in item ? (
                     <span className="inline-flex items-center gap-1.5 truncate max-w-[50%]">
                       <svg className="w-3.5 h-3.5 text-[var(--accent-dark)] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -257,6 +326,23 @@ export default function AdminContent({ kind }: { kind: ContentKind }) {
                       </svg>
                       <span className="truncate">{item.location}</span>
                     </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={togglingId === item.id}
+                      onClick={(e) => void handleToggleArticleActive(e, item)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
+                        item.isActive !== false
+                          ? "border border-red-200 dark:border-red-900/50 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                          : "bg-emerald-600 text-white hover:bg-emerald-700"
+                      }`}
+                    >
+                      {togglingId === item.id
+                        ? "Updating..."
+                        : item.isActive !== false
+                          ? "Deactivate"
+                          : "Activate"}
+                    </button>
                   )}
                 </div>
               </div>
