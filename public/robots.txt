@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /signup
+Disallow: /membership
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /payment
+Disallow: /account-status
+Disallow: /profile
+
+Sitemap: https://kbnep.com/sitemap.xml

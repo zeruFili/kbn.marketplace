@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import Navbar from "../components/Navbar"
 import { PlatformIcon } from "../components/CompanyProfile"
+import { truncateDescription, usePageSeo } from "../utils/seo"
 import {
   fetchProfessionalsApi,
   fetchProfessionalByIdApi,
@@ -36,6 +37,31 @@ export default function ProfessionalsPage() {
     null,
   )
   const [loadingSelected, setLoadingSelected] = useState(false)
+
+  const selectedName =
+    selected?.user?.full_name ||
+    selected?.user?.name ||
+    selected?.professional_title ||
+    "Professional"
+  const selectedImage =
+    resolveProfessionalAssetUrl(selected?.profile_image_url) ||
+    resolveProfessionalAssetUrl(selected?.user?.profileImage)
+
+  usePageSeo(
+    id && selected
+      ? {
+          title: `${selectedName} | Kingdom Builders Network`,
+          description: truncateDescription(
+            selected.description,
+            `${selectedName}${selected.professional_title ? ` — ${selected.professional_title}` : ""} on Kingdom Builders Network.`,
+          ),
+          path: `/professionals/${id}`,
+          robots: "index, follow",
+          ogType: "profile",
+          image: selectedImage || undefined,
+        }
+      : null,
+  )
 
   useEffect(() => {
     const timer = setTimeout(() => {

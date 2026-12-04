@@ -105,11 +105,7 @@ export default function Navbar({
       handleHome()
       return
     }
-    if (!user) {
-      navigate("/login")
-      return
-    }
-    if (!isActiveUser) {
+    if (user && !isActiveUser) {
       navigate(currentStatus === "suspended" ? "/account-status" : "/payment")
       return
     }

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useParams, useNavigate, useLocation } from "react-router-dom"
 import Navbar from "../components/Navbar"
 import CompanyProfile from "../components/CompanyProfile"
+import { truncateDescription, usePageSeo } from "../utils/seo"
 import {
   fetchCompanyById,
   mapApiResponseToCompany,
@@ -17,6 +18,22 @@ export default function CompanyDetailsPage() {
   const [error, setError] = useState<string | null>(null)
 
   const isFromDashboard = Boolean(location.state?.fromDashboard)
+
+  usePageSeo(
+    company
+      ? {
+          title: `${company.name} | Kingdom Builders Network`,
+          description: truncateDescription(
+            company.description || company.longDescription,
+            `${company.name} — Christian business listed in the Kingdom Builders Network directory.`,
+          ),
+          path: `/companies/${company.id}`,
+          robots: "index, follow",
+          ogType: "website",
+          image: company.banner || company.logo || undefined,
+        }
+      : null,
+  )
 
   useEffect(() => {
     if (!id) return

@@ -13,6 +13,8 @@ import SignUpPage from "./components/SignUpPage"
 import ForgotPasswordPage from "./components/ForgotPasswordPage"
 import ProtectedRoute from "./components/ProtectedRoute"
 import Navbar from "./components/Navbar"
+import SeoManager from "./components/SeoManager"
+import { truncateDescription, usePageSeo } from "./utils/seo"
 import HomePage from "./pages/HomePage"
 import MemberSelectionPage from "./pages/MemberSelectionPage"
 import CompaniesPage from "./pages/CompaniesPage"
@@ -545,6 +547,48 @@ function PublicContentDetail({
         : "Articles"
   const title =
     selection.type === "person" ? selection.item.fullName : selection.item.title
+  const detailDescription =
+    selection.type === "person"
+      ? truncateDescription(
+          selection.item.shortBio ||
+            selection.item.professionalExperience ||
+            `${selection.item.fullName}${selection.item.professionalTitle ? ` — ${selection.item.professionalTitle}` : ""} on Kingdom Builders Network.`,
+        )
+      : selection.type === "event"
+        ? truncateDescription(
+            selection.item.description,
+            `${selection.item.title} — Kingdom Builders Network event.`,
+          )
+        : truncateDescription(
+            selection.item.excerpt || selection.item.content,
+            `${selection.item.title} — Article on Kingdom Builders Network.`,
+          )
+  const detailImage =
+    selection.type === "person"
+      ? selection.item.profilePhoto
+      : selection.type === "event"
+        ? selection.item.eventImage
+        : selection.item.featuredImage
+  const detailPath =
+    selection.type === "person"
+      ? `/people/${selection.item.id || selection.item.digitalSlug || ""}`
+      : selection.type === "event"
+        ? `/events/${selection.item.id}`
+        : `/articles/${selection.item.id}`
+
+  usePageSeo({
+    title: `${title} | Kingdom Builders Network`,
+    description: detailDescription,
+    path: detailPath,
+    robots: "index, follow",
+    ogType:
+      selection.type === "article"
+        ? "article"
+        : selection.type === "person"
+          ? "profile"
+          : "website",
+    image: detailImage || undefined,
+  })
 
   return (
     <main className="min-h-screen bg-[var(--surface-alt)]">
@@ -1360,6 +1404,7 @@ export default function App() {
   const basename = rawBase && rawBase !== "/" ? rawBase : undefined
   return (
     <BrowserRouter basename={basename}>
+      <SeoManager />
       <Routes>
         {/* Authentication */}
         <Route path="/membership" element={<MemberSelectionPage />} />
@@ -1421,33 +1466,12 @@ export default function App() {
           }
         />
 
-        {/* Landing Page (protected: unauthenticated redirected to /login, pending/inactive to /payment) */}
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <HomePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/about"
-          element={
-            <ProtectedRoute>
-              <AboutPage />
-            </ProtectedRoute>
-          }
-        />
+        {/* Public Landing Page & About */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/about" element={<AboutPage />} />
 
         {/* Companies Directory & Management */}
-        <Route
-          path="/companies"
-          element={
-            <ProtectedRoute>
-              <CompaniesPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/companies" element={<CompaniesPage />} />
         <Route
           path="/companies/new"
           element={
@@ -1464,14 +1488,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/companies/:id"
-          element={
-            <ProtectedRoute>
-              <CompanyDetailsPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/companies/:id" element={<CompanyDetailsPage />} />
         <Route
           path="/companies/:id/edit"
           element={
@@ -1482,14 +1499,7 @@ export default function App() {
         />
 
         {/* Professionals Directory & Registration */}
-        <Route
-          path="/professionals"
-          element={
-            <ProtectedRoute>
-              <ProfessionalsPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/professionals" element={<ProfessionalsPage />} />
         <Route
           path="/professionals/new"
           element={
@@ -1498,64 +1508,15 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/professionals/:id"
-          element={
-            <ProtectedRoute>
-              <ProfessionalsPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route path="/professionals/:id" element={<ProfessionalsPage />} />
 
-        {/* Public Content Sections (protected from unauthenticated & pending/inactive users) */}
-        <Route
-          path="/people"
-          element={
-            <ProtectedRoute>
-              <PublicPageWrapper page="people" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/people/:id"
-          element={
-            <ProtectedRoute>
-              <PublicPageWrapper page="people" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/events"
-          element={
-            <ProtectedRoute>
-              <PublicPageWrapper page="events" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/events/:id"
-          element={
-            <ProtectedRoute>
-              <PublicPageWrapper page="events" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/articles"
-          element={
-            <ProtectedRoute>
-              <PublicPageWrapper page="articles" />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/articles/:id"
-          element={
-            <ProtectedRoute>
-              <PublicPageWrapper page="articles" />
-            </ProtectedRoute>
-          }
-        />
+        {/* Public Content Sections */}
+        <Route path="/people" element={<PublicPageWrapper page="people" />} />
+        <Route path="/people/:id" element={<PublicPageWrapper page="people" />} />
+        <Route path="/events" element={<PublicPageWrapper page="events" />} />
+        <Route path="/events/:id" element={<PublicPageWrapper page="events" />} />
+        <Route path="/articles" element={<PublicPageWrapper page="articles" />} />
+        <Route path="/articles/:id" element={<PublicPageWrapper page="articles" />} />
 
         {/* Main Dashboard Dispatcher */}
         <Route
