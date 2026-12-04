@@ -1381,6 +1381,14 @@ export default function App() {
           }
         />
         <Route
+          path="/payment/tiers"
+          element={
+            <ProtectedRoute allowStatus={["pending", "inactive", "active"]}>
+              <PaymentReceiverPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/payment/receiver"
           element={
             <ProtectedRoute allowStatus={["pending", "inactive", "active"]}>

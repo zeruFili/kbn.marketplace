@@ -9,8 +9,11 @@ import { baseApi, ApiError } from "./baseApi"
 import type { ApiResponse } from "./types"
 
 export type BillingCycle = "monthly" | "quarterly" | "yearly"
+export type PaymentMethod = "bank" | "zelle"
 
 export const YEARLY_DISCOUNT_PERCENT = 10
+export const ZELLE_ANNUAL_FEE_USD = 50
+export const ZELLE_RECIPIENT_EMAIL = "surafeltilahun@gmail.com"
 
 export interface PlanPriceDetails {
   amount: number
@@ -412,6 +415,8 @@ export interface VerifyPaymentOptions {
   paymentAmount?: number
   expectedAmount?: number
   billingCycle?: BillingCycle
+  paymentMethod?: PaymentMethod
+  provider?: string
 }
 
 /**
@@ -459,6 +464,15 @@ export async function verifyPaymentReceipt(
   if (options?.billingCycle) {
     formData.append("billingCycle", options.billingCycle)
     formData.append("billing_cycle", options.billingCycle)
+  }
+
+  if (options?.paymentMethod) {
+    formData.append("paymentMethod", options.paymentMethod)
+    formData.append("payment_method", options.paymentMethod)
+  }
+
+  if (options?.provider) {
+    formData.append("provider", options.provider)
   }
 
   const amt = options?.paymentAmount ?? options?.expectedAmount

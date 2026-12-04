@@ -644,7 +644,11 @@ export default function AdminPayments() {
                         {formatDateTime(item.created_at)}
                       </td>
                       <td className="px-4 sm:px-5 py-3.5 text-sm font-semibold text-[var(--text-primary)] hidden sm:table-cell">
-                        {item.amount ? `${item.amount} ETB` : "—"}
+                        {item.amount
+                          ? item.provider?.toLowerCase() === "zelle"
+                            ? `$${item.amount} USD`
+                            : `${item.amount} ETB`
+                          : "—"}
                       </td>
                       <td className="px-4 sm:px-5 py-3.5 text-xs text-[var(--text-tertiary)] hidden md:table-cell">
                         {item.provider || item.reference ? (
@@ -1567,7 +1571,9 @@ function PaymentDetail({
             value={
               payment.amount ? (
                 <span className="text-base font-bold text-[var(--text-primary)]">
-                  {payment.amount} ETB
+                  {payment.provider?.toLowerCase() === "zelle"
+                    ? `$${payment.amount} USD (1 Year)`
+                    : `${payment.amount} ETB`}
                 </span>
               ) : (
                 "—"
@@ -1586,13 +1592,19 @@ function PaymentDetail({
             label="Expected Package Amount"
             value={
               payment.expectedAmount || payment.expected_amount
-                ? `${payment.expectedAmount || payment.expected_amount} ETB`
+                ? payment.provider?.toLowerCase() === "zelle"
+                  ? `$${payment.expectedAmount || payment.expected_amount} USD`
+                  : `${payment.expectedAmount || payment.expected_amount} ETB`
                 : "—"
             }
           />
           <InfoItem
             label="Provider / Gateway"
-            value={payment.provider || "Manual / Bank Transfer"}
+            value={
+              payment.provider?.toLowerCase() === "zelle"
+                ? "Zelle ($50 USD / Year)"
+                : payment.provider || "Manual / Bank Transfer"
+            }
           />
           <InfoItem
             label="Transaction Reference"

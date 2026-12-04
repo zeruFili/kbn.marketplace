@@ -7,9 +7,12 @@ import {
   fetchMembershipCategories,
   verifyPaymentReceipt,
   calculatePlanPrice,
+  ZELLE_ANNUAL_FEE_USD,
+  ZELLE_RECIPIENT_EMAIL,
   type PaymentValidityData,
   type PaymentItem,
   type BillingCycle,
+  type PaymentMethod,
   type MembershipCategoryOption,
   getMembershipCategoryLabel,
   DEFAULT_MEMBERSHIP_CATEGORIES,
@@ -25,6 +28,7 @@ export default function UserPaymentPage() {
 
   // In-dashboard payment modal state
   const [isPayModalOpen, setIsPayModalOpen] = useState(false)
+  const [modalPaymentMethod, setModalPaymentMethod] = useState<PaymentMethod>("bank")
   const [modalBillingCycle, setModalBillingCycle] = useState<BillingCycle>("yearly")
   const [categories, setCategories] = useState<MembershipCategoryOption[]>(
     DEFAULT_MEMBERSHIP_CATEGORIES
@@ -378,13 +382,18 @@ export default function UserPaymentPage() {
     setModalError(null)
 
     try {
+      const isZelle = modalPaymentMethod === "zelle"
+      const effectiveAmount = isZelle ? ZELLE_ANNUAL_FEE_USD : modalPrice?.amount
+      const effectiveCycle: BillingCycle = isZelle ? "yearly" : modalBillingCycle
       const minLoading = new Promise((res) => setTimeout(res, 2500))
       const [response] = await Promise.all([
         verifyPaymentReceipt(modalFile, {
           membershipCategory: modalTargetCategory?.id,
-          paymentAmount: modalPrice?.amount,
-          expectedAmount: modalPrice?.amount,
-          billingCycle: modalBillingCycle,
+          paymentAmount: effectiveAmount,
+          expectedAmount: effectiveAmount,
+          billingCycle: effectiveCycle,
+          paymentMethod: modalPaymentMethod,
+          provider: isZelle ? "zelle" : undefined,
         }),
         minLoading,
       ])
@@ -799,15 +808,23 @@ export default function UserPaymentPage() {
                         <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
                           {formatMonth(validPmDate)}
                         </p>
-                        {pmCategoryLabel && (
+                        {pm.provider?.toLowerCase() === "zelle" ? (
+                          <span className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                            International Membership
+                          </span>
+                        ) : pmCategoryLabel ? (
                           <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
                             {pmCategoryLabel}
                           </span>
-                        )}
+                        ) : null}
                       </div>
                       <p className="text-xs text-[var(--text-tertiary)] mt-0.5 truncate">
                         {pm.provider ? `${pm.provider.toUpperCase()} • ` : ""}
-                        {pm.amount ? `ETB ${Number(pm.amount).toLocaleString()} • ` : ""}
+                        {pm.amount
+                          ? pm.provider?.toLowerCase() === "zelle"
+                            ? `$${Number(pm.amount).toLocaleString()} USD (1 Year) • `
+                            : `ETB ${Number(pm.amount).toLocaleString()} • `
+                          : ""}
                         {pm.reference ? `Ref: ${pm.reference}` : "Membership payment"}
                       </p>
                     </div>
@@ -879,12 +896,16 @@ export default function UserPaymentPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                     <div>
                       <p className="text-[10px] uppercase font-bold text-[var(--text-tertiary)]">Package</p>
-                      <p className="font-semibold text-[var(--text-primary)] mt-0.5">{modalTargetCategory?.name}</p>
+                      <p className="font-semibold text-[var(--text-primary)] mt-0.5">
+                        {modalPaymentMethod === "zelle" ? "International Membership" : modalTargetCategory?.name}
+                      </p>
                     </div>
                     <div>
                       <p className="text-[10px] uppercase font-bold text-[var(--text-tertiary)]">Billing Plan</p>
                       <p className="font-semibold text-[var(--text-primary)] mt-0.5">
-                        {modalBillingCycle === "yearly"
+                        {modalPaymentMethod === "zelle"
+                          ? `Zelle ($${ZELLE_ANNUAL_FEE_USD} USD / 1 Year)`
+                          : modalBillingCycle === "yearly"
                           ? "Yearly (10% Discount)"
                           : modalBillingCycle === "quarterly"
                           ? "3 Months"
@@ -919,7 +940,55 @@ export default function UserPaymentPage() {
             ) : (
               /* MODAL VIEW 2: FORM & INSTRUCTIONS */
               <form onSubmit={handleModalSubmit} className="space-y-6">
-                {/* Billing Cycle Switcher */}
+                {/* Payment Method Switcher */}
+                <div className="p-4 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border-light)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                      <span>Payment Method</span>
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-purple-100 text-purple-800 border border-purple-200">
+                        Zelle $50 USD/yr
+                      </span>
+                    </p>
+                    <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                      Pay in ETB via bank transfer or pay $50 USD/year via Zelle (covers 1 year).
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center p-1 rounded-xl bg-white border border-[var(--border-default)] shadow-2xs shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setModalPaymentMethod("bank")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        modalPaymentMethod === "bank"
+                          ? "bg-[#0F1D3A] text-white shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      Bank (ETB)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModalPaymentMethod("zelle")
+                        setModalBillingCycle("yearly")
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1 ${
+                        modalPaymentMethod === "zelle"
+                          ? "bg-purple-600 text-white shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <span>Zelle</span>
+                      <span className={`px-1 py-0.2 rounded text-[8px] font-black ${
+                        modalPaymentMethod === "zelle" ? "bg-white/20 text-white" : "bg-purple-100 text-purple-800"
+                      }`}>
+                        $50/yr
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Billing Cycle Switcher (for ETB Bank Transfer) */}
+                {modalPaymentMethod === "bank" && (
                 <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
@@ -971,6 +1040,7 @@ export default function UserPaymentPage() {
                     </button>
                   </div>
                 </div>
+                )}
 
                 {/* Amount Details */}
                 <div className="p-4 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border-light)] flex items-center justify-between">
@@ -979,27 +1049,76 @@ export default function UserPaymentPage() {
                       Required Transfer Fee
                     </p>
                     <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                      {modalTargetCategory?.name} •{" "}
-                      {modalBillingCycle === "yearly"
-                        ? "Yearly Plan (10% Discount)"
-                        : modalBillingCycle === "quarterly"
-                        ? "3-Month Plan"
-                        : "Monthly Plan"}
+                      {modalPaymentMethod === "zelle"
+                        ? "International Membership • Annual (1 Year) • Zelle"
+                        : `${modalTargetCategory?.name} • ${
+                            modalBillingCycle === "yearly"
+                              ? "Yearly Plan (10% Discount)"
+                              : modalBillingCycle === "quarterly"
+                              ? "3-Month Plan"
+                              : "Monthly Plan"
+                          }`}
                     </p>
                   </div>
                   <div className="text-right">
-                    {modalBillingCycle === "yearly" && modalPrice?.originalAmount && (
-                      <p className="text-[11px] text-slate-400 line-through">
-                        ETB {modalPrice.originalAmount.toLocaleString()}
-                      </p>
+                    {modalPaymentMethod === "zelle" ? (
+                      <>
+                        <span className="font-serif text-2xl font-black text-[var(--brand)]">
+                          ${ZELLE_ANNUAL_FEE_USD} USD
+                        </span>
+                        <p className="text-[10px] text-purple-700 font-semibold">
+                          Covers 1 full year
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        {modalBillingCycle === "yearly" && modalPrice?.originalAmount && (
+                          <p className="text-[11px] text-slate-400 line-through">
+                            ETB {modalPrice.originalAmount.toLocaleString()}
+                          </p>
+                        )}
+                        <span className="font-serif text-2xl font-black text-[var(--brand)]">
+                          ETB {modalPrice?.amount.toLocaleString()}
+                        </span>
+                      </>
                     )}
-                    <span className="font-serif text-2xl font-black text-[var(--brand)]">
-                      ETB {modalPrice?.amount.toLocaleString()}
-                    </span>
                   </div>
                 </div>
 
-                {/* Bank Accounts Grid */}
+                {/* Receiver Credentials: Zelle vs Bank Accounts Grid */}
+                {modalPaymentMethod === "zelle" ? (
+                  <div className="space-y-3">
+                    <p className="text-[11px] uppercase tracking-wider text-[var(--text-tertiary)] font-bold">
+                      Zelle Payment Details
+                    </p>
+                    <div className="p-4 rounded-2xl border border-purple-200 bg-purple-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-purple-600 text-white">
+                            Zelle
+                          </span>
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-purple-900">
+                            Recipient Email
+                          </p>
+                        </div>
+                        <p className="text-sm font-mono font-bold text-[var(--text-primary)] truncate mt-1">
+                          {ZELLE_RECIPIENT_EMAIL}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(ZELLE_RECIPIENT_EMAIL, "zelle-email-modal")}
+                        className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-purple-200 hover:bg-purple-600 hover:text-white transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+                      >
+                        {copiedField === "zelle-email-modal" ? "✓ Copied" : "Copy Email"}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)] bg-[var(--surface-alt)] rounded-xl border border-[var(--border-light)] p-3">
+                      Send <strong>${ZELLE_ANNUAL_FEE_USD} USD</strong> via Zelle to{" "}
+                      <strong className="font-mono">{ZELLE_RECIPIENT_EMAIL}</strong> (covers 1 year of membership), then upload your confirmation screenshot or receipt below for admin verification.
+                    </p>
+                  </div>
+                ) : (
                 <div className="space-y-2">
                   <p className="text-[11px] uppercase tracking-wider text-[var(--text-tertiary)] font-bold">
                     Official Receiver Accounts
@@ -1028,6 +1147,7 @@ export default function UserPaymentPage() {
                     ))}
                   </div>
                 </div>
+                )}
 
                 {/* Upload File Input */}
                 <div className="space-y-2">
@@ -1138,7 +1258,7 @@ export default function UserPaymentPage() {
 
                 <div className="text-center">
                   <Link
-                    to={`/payment?billing=${modalBillingCycle}`}
+                    to={`/payment?billing=${modalBillingCycle}&method=${modalPaymentMethod}`}
                     className="text-[11px] text-[var(--brand)] hover:underline"
                   >
                     Or open full-screen payment gateway page &rarr;
