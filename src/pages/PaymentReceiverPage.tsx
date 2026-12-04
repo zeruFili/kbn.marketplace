@@ -72,7 +72,7 @@ export default function PaymentReceiverPage() {
   const billingQuery = searchParams.get("billing")
 
   const [billingCycle, setBillingCycle] = useState<BillingCycle>(() => {
-    if (billingQuery === "yearly" || billingQuery === "monthly") {
+    if (billingQuery === "yearly" || billingQuery === "quarterly" || billingQuery === "monthly") {
       return billingQuery
     }
     return getStoredBillingCycle()
@@ -148,7 +148,7 @@ export default function PaymentReceiverPage() {
 
   // Synchronize billingCycle when query param updates
   useEffect(() => {
-    if (billingQuery === "yearly" || billingQuery === "monthly") {
+    if (billingQuery === "yearly" || billingQuery === "quarterly" || billingQuery === "monthly") {
       if (billingQuery !== billingCycle) {
         setBillingCycle(billingQuery)
         setStoredBillingCycle(billingQuery)
@@ -437,7 +437,13 @@ export default function PaymentReceiverPage() {
         setSubmittedPayment({
           amount: selectedPlanPrice.amount,
           membershipCategory: selectedCategory.id,
-          membershipCategoryLabel: `${selectedCategory.name} (${billingCycle === "yearly" ? "Yearly Plan - 10% Discount" : "Monthly Plan"})`,
+          membershipCategoryLabel: `${selectedCategory.name} (${
+            billingCycle === "yearly"
+              ? "Yearly Plan - 10% Discount"
+              : billingCycle === "quarterly"
+              ? "3-Month Plan"
+              : "Monthly Plan"
+          })`,
           status: "pending",
         })
       }
@@ -748,7 +754,13 @@ export default function PaymentReceiverPage() {
                       Billing Plan
                     </p>
                     <p className="text-sm font-bold text-[var(--text-primary)] mt-0.5 flex items-center gap-1.5">
-                      <span>{billingCycle === "yearly" ? "Yearly Subscription" : "Monthly Subscription"}</span>
+                      <span>
+                        {billingCycle === "yearly"
+                          ? "Yearly Subscription"
+                          : billingCycle === "quarterly"
+                          ? "3-Month Subscription"
+                          : "Monthly Subscription"}
+                      </span>
                       {billingCycle === "yearly" && (
                         <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
                           10% OFF
@@ -855,6 +867,22 @@ export default function PaymentReceiverPage() {
                       </button>
                       <button
                         type="button"
+                        onClick={() => handleBillingCycleChange("quarterly")}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                          billingCycle === "quarterly"
+                            ? "bg-white text-slate-900 shadow-md ring-2 ring-white/60"
+                            : "text-slate-300 hover:text-white hover:bg-white/10"
+                        }`}
+                      >
+                        <span className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[10px] ${
+                          billingCycle === "quarterly" ? "bg-slate-900 text-white font-black" : "border border-slate-400"
+                        }`}>
+                          {billingCycle === "quarterly" && "✓"}
+                        </span>
+                        <span>3 Months</span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => handleBillingCycleChange("yearly")}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
                           billingCycle === "yearly"
@@ -894,6 +922,10 @@ export default function PaymentReceiverPage() {
                     {billingCycle === "yearly" ? (
                       <span className="text-[11px] text-emerald-300 font-semibold block mt-0.5">
                         Saved ETB {selectedPlanPrice?.discountAmount?.toLocaleString()} (10% off)
+                      </span>
+                    ) : billingCycle === "quarterly" ? (
+                      <span className="text-[11px] text-slate-300 font-normal block mt-0.5">
+                        Billed every 3 months
                       </span>
                     ) : (
                       <span className="text-[11px] text-slate-300 font-normal block mt-0.5">
@@ -1276,13 +1308,17 @@ export default function PaymentReceiverPage() {
     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-xs font-bold text-slate-800 shadow-2xs self-start sm:self-auto shrink-0">
       <span className="text-slate-400">Active Choice:</span>
       <span className={billingCycle === "yearly" ? "text-amber-700 uppercase" : "text-slate-900 uppercase"}>
-        {billingCycle === "yearly" ? "⭐ Yearly (10% Off)" : "📅 Monthly"}
+        {billingCycle === "yearly"
+          ? "⭐ Yearly (10% Off)"
+          : billingCycle === "quarterly"
+          ? "📆 3 Months"
+          : "📅 Monthly"}
       </span>
     </div>
   </div>
 
-  {/* Two Large High-Contrast Selectable Buttons */}
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  {/* Three Large High-Contrast Selectable Buttons */}
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
     {/* Monthly Option Button */}
     <button
       type="button"
@@ -1339,6 +1375,66 @@ export default function PaymentReceiverPage() {
           }`}
         >
           Regular Rate
+        </span>
+      </div>
+    </button>
+
+    {/* 3-Month Option Button */}
+    <button
+      type="button"
+      role="tab"
+      aria-selected={billingCycle === "quarterly"}
+      onClick={() => handleBillingCycleChange("quarterly")}
+      className={`relative w-full p-4 sm:p-5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 ${
+        billingCycle === "quarterly"
+          ? "border-[#0F1D3A] bg-[#0F1D3A] text-white shadow-lg ring-4 ring-[#0F1D3A]/20 scale-[1.01]"
+          : "border-slate-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50/90 shadow-xs"
+      }`}
+    >
+      <div className="flex items-start gap-3.5 min-w-0 flex-1">
+        {/* Radio Check Circle */}
+        <div
+          className={`mt-0.5 w-7 h-7 rounded-full flex items-center justify-center border-2 shrink-0 transition-all ${
+            billingCycle === "quarterly"
+              ? "border-white bg-white text-[#0F1D3A] shadow-xs"
+              : "border-slate-400 bg-white text-transparent"
+          }`}
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-bold text-sm sm:text-base tracking-tight">
+              3-Month Subscription
+            </span>
+            {billingCycle === "quarterly" && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 text-white border border-white/30 whitespace-nowrap">
+                Selected
+              </span>
+            )}
+          </div>
+          <span
+            className={`text-xs block mt-1 leading-snug ${
+              billingCycle === "quarterly" ? "text-slate-300" : "text-slate-500"
+            }`}
+          >
+            Pay for 3 months upfront
+          </span>
+        </div>
+      </div>
+
+      <div className="shrink-0 self-start sm:self-auto pl-10.5 sm:pl-0 sm:text-right">
+        <span
+          className={`inline-block text-xs font-bold px-3 py-1.5 rounded-xl whitespace-nowrap ${
+            billingCycle === "quarterly"
+              ? "bg-white/15 text-white border border-white/25"
+              : "bg-slate-100 text-slate-700 border border-slate-200"
+          }`}
+        >
+          3 Months
         </span>
       </div>
     </button>
@@ -1570,7 +1666,11 @@ export default function PaymentReceiverPage() {
                           <div>
                             <div className="flex items-center justify-between">
                               <p className="text-[10px] uppercase tracking-wider text-[var(--text-tertiary)] font-bold">
-                                {billingCycle === "yearly" ? "Annual Price (ETB)" : "Monthly Price (ETB)"}
+                                {billingCycle === "yearly"
+                                  ? "Annual Price (ETB)"
+                                  : billingCycle === "quarterly"
+                                  ? "3-Month Price (ETB)"
+                                  : "Monthly Price (ETB)"}
                               </p>
                               {billingCycle === "yearly" && catPrice.originalAmount && (
                                 <span className="text-xs text-slate-400 line-through font-medium">
@@ -1598,6 +1698,10 @@ export default function PaymentReceiverPage() {
                                   Equivalent to ETB {catPrice.monthlyEquivalent.toLocaleString()} / month
                                 </p>
                               </div>
+                            ) : billingCycle === "quarterly" ? (
+                              <p className="text-[10px] text-[var(--text-tertiary)] mt-1">
+                                Billed every 3 months • ETB {catPrice.monthlyEquivalent.toLocaleString()} / month
+                              </p>
                             ) : (
                               <p className="text-[10px] text-[var(--text-tertiary)] mt-1">
                                 Billed monthly • Switch to yearly to save 10%
@@ -1632,6 +1736,8 @@ export default function PaymentReceiverPage() {
                                 <span>
                                   {billingCycle === "yearly"
                                     ? "Select Yearly Plan (Save 10%)"
+                                    : billingCycle === "quarterly"
+                                    ? "Select 3-Month Plan"
                                     : "Select Monthly Plan"}
                                 </span>
                                 <span aria-hidden="true">→</span>
@@ -1684,7 +1790,13 @@ export default function PaymentReceiverPage() {
                       <>
                         <span>
                           {selectedCategory && selectedPlanPrice
-                            ? `Proceed to Payment (${selectedPlanPrice.formattedPrice} • ${billingCycle === "yearly" ? "Yearly with 10% Discount" : "Monthly Plan"})`
+                            ? `Proceed to Payment (${selectedPlanPrice.formattedPrice} • ${
+                                billingCycle === "yearly"
+                                  ? "Yearly with 10% Discount"
+                                  : billingCycle === "quarterly"
+                                  ? "3-Month Plan"
+                                  : "Monthly Plan"
+                              })`
                             : "Select a Category to Proceed"}
                         </span>
                         <span aria-hidden="true">→</span>

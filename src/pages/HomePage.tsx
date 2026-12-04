@@ -15,7 +15,13 @@ import {
 import {
   fetchFeaturedMembers,
   fetchFeaturedCompanies,
+  fetchFeaturedProfessionals,
 } from "../api/featuredApi"
+import {
+  fetchProfessionalsApi,
+  resolveProfessionalAssetUrl,
+  type ProfessionalProfileApiItem,
+} from "../api/professionalApi"
 import UserAvatar from "../components/common/UserAvatar"
 import MembershipBadge from "../components/common/MembershipBadge"
 import type { UserProfileData } from "../data/userDataStore"
@@ -161,6 +167,11 @@ export default function HomePage() {
   const [loadingCompanies, setLoadingCompanies] = useState(true)
   const [companiesError, setCompaniesError] = useState<string | null>(null)
 
+  // Dynamic professionals state
+  const [professionals, setProfessionals] = useState<ProfessionalProfileApiItem[]>([])
+  const [loadingProfessionals, setLoadingProfessionals] = useState(true)
+  const [professionalsError, setProfessionalsError] = useState<string | null>(null)
+
   const loadPeopleData = useCallback(async () => {
     setLoadingPeople(true)
     setPeopleError(null)
@@ -230,14 +241,46 @@ export default function HomePage() {
     }
   }, [])
 
+  const loadProfessionalsData = useCallback(async () => {
+    setLoadingProfessionals(true)
+    setProfessionalsError(null)
+    try {
+      const featured = await fetchFeaturedProfessionals()
+      if (featured && featured.length > 0) {
+        const mapped = featured
+          .filter(
+            (fp) =>
+              Boolean(fp.professional) &&
+              (fp.professional.status === "active" ||
+                fp.professional.status === "approved")
+          )
+          .map((fp) => fp.professional)
+        setProfessionals(mapped)
+      } else {
+        const res = await fetchProfessionalsApi({ limit: 7 })
+        setProfessionals(res.data || [])
+      }
+    } catch (err: unknown) {
+      setProfessionalsError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load featured professionals."
+      )
+    } finally {
+      setLoadingProfessionals(false)
+    }
+  }, [])
+
   useEffect(() => {
     loadPeopleData()
     loadCompaniesData()
-  }, [loadPeopleData, loadCompaniesData])
+    loadProfessionalsData()
+  }, [loadPeopleData, loadCompaniesData, loadProfessionalsData])
 
-  // Featured members (people) and companies from database (5 to 7 selections)
+  // Featured members (people), companies, and professionals from database (5 to 7 selections)
   const displayPeople = people
   const displayCompanies = companies
+  const displayProfessionals = professionals
 
   return (
     <div className="min-h-screen bg-[var(--surface-alt)]">
@@ -520,6 +563,126 @@ export default function HomePage() {
               </button>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Featured Professionals */}
+      <section className="py-8 sm:py-10 md:py-14 bg-[var(--surface)] animate-fade-in-up">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <SectionHeading
+            overline="Vetted Experts"
+            title="Featured Professionals"
+            subtitle="Connect with skilled Christian professionals offering expertise and service across industries."
+          />
+
+          {loadingProfessionals ? (
+            <LoadingSkeleton count={3} />
+          ) : professionalsError ? (
+            <SectionError
+              message={professionalsError}
+              onRetry={loadProfessionalsData}
+            />
+          ) : displayProfessionals.length === 0 ? (
+            <SectionEmpty
+              title="No Professionals Listed Yet"
+              description="Be the first to list your professional profile and connect with our community."
+              actionLabel="Browse Professionals"
+              onAction={() => navigate("/professionals")}
+            />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 animate-stagger">
+              {displayProfessionals.map((prof) => {
+                const avatarUrl =
+                  resolveProfessionalAssetUrl(prof.profile_image_url) ||
+                  resolveProfessionalAssetUrl(prof.user?.profileImage)
+                const fullName =
+                  prof.user?.full_name ||
+                  prof.user?.name ||
+                  prof.professional_title ||
+                  "Professional"
+                const summary = truncateToWords(prof.description, 14)
+
+                return (
+                  <div
+                    key={prof.id}
+                    onClick={() => navigate(`/professionals/${prof.id}`)}
+                    className="card-hover bg-[var(--surface-alt)] rounded-2xl border border-[var(--border-light)] p-6 cursor-pointer flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-start gap-3.5 mb-4">
+                        <UserAvatar
+                          src={avatarUrl}
+                          name={fullName}
+                          size="lg"
+                          allowEnlarge={true}
+                          className="w-14 h-14 rounded-2xl shrink-0 mt-0.5 shadow-xs"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-serif text-lg font-bold text-[var(--text-primary)] truncate">
+                            {fullName}
+                          </h3>
+                          {prof.category?.name && (
+                            <div className="mt-1 mb-1.5">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--brand)]/10 text-[var(--brand)] border border-[var(--brand)]/20">
+                                {prof.category.name}
+                              </span>
+                            </div>
+                          )}
+                          {prof.professional_title && (
+                            <p className="text-xs font-medium text-[var(--text-secondary)] truncate">
+                              {prof.professional_title}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {prof.years_of_experience !== null &&
+                        prof.years_of_experience !== undefined && (
+                          <p className="text-sm font-medium text-[var(--accent-dark)] mb-2 leading-relaxed">
+                            {prof.years_of_experience} year
+                            {prof.years_of_experience === 1 ? "" : "s"} of experience
+                          </p>
+                        )}
+
+                      {summary && (
+                        <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-4">
+                          {summary}
+                        </p>
+                      )}
+                    </div>
+
+                    {prof.location && (
+                      <div className="flex items-center text-xs text-[var(--text-tertiary)] pt-3 border-t border-[var(--border-light)]/60 mt-auto">
+                        <span className="truncate">{prof.location}</span>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-10">
+            <button
+              onClick={() => navigate("/professionals")}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand)] border border-[var(--brand)] px-6 py-3 rounded-xl hover:bg-[var(--brand)] hover:text-white transition-colors cursor-pointer"
+            >
+              View All Professionals
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M13 7l5 5m0 0l-5 5m5-5H6"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
       </section>
 

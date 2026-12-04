@@ -7,6 +7,7 @@ import { baseApi } from "./baseApi"
 import type { ApiResponse } from "./types"
 import type { UserProfileResponse } from "./userApi"
 import type { CompanyApiResponse } from "./companyApi"
+import type { ProfessionalProfileApiItem } from "./professionalApi"
 
 export interface FeaturedMemberItem {
   id: string
@@ -26,9 +27,19 @@ export interface FeaturedCompanyItem {
   company: CompanyApiResponse
 }
 
+export interface FeaturedProfessionalItem {
+  id: string
+  professional_id: string
+  display_order: number
+  created_at?: string
+  updated_at?: string | null
+  professional: ProfessionalProfileApiItem
+}
+
 export interface FeaturedCombinedResponse {
   members: FeaturedMemberItem[]
   companies: FeaturedCompanyItem[]
+  professionals: FeaturedProfessionalItem[]
 }
 
 /**
@@ -64,7 +75,23 @@ export async function fetchFeaturedCompanies(): Promise<FeaturedCompanyItem[]> {
 }
 
 /**
- * Fetch both featured members and companies combined
+ * Fetch all featured professionals
+ */
+export async function fetchFeaturedProfessionals(): Promise<FeaturedProfessionalItem[]> {
+  try {
+    const res = await baseApi.get<FeaturedProfessionalItem[]>("/featured/professionals")
+    if (res.success && Array.isArray(res.data)) {
+      return res.data
+    }
+    return []
+  } catch (err) {
+    console.warn("Could not fetch featured professionals:", err)
+    return []
+  }
+}
+
+/**
+ * Fetch featured members, companies, and professionals combined
  */
 export async function fetchFeaturedCombined(): Promise<FeaturedCombinedResponse> {
   try {
@@ -73,12 +100,13 @@ export async function fetchFeaturedCombined(): Promise<FeaturedCombinedResponse>
       return {
         members: res.data.members || [],
         companies: res.data.companies || [],
+        professionals: res.data.professionals || [],
       }
     }
-    return { members: [], companies: [] }
+    return { members: [], companies: [], professionals: [] }
   } catch (err) {
     console.warn("Could not fetch featured combined:", err)
-    return { members: [], companies: [] }
+    return { members: [], companies: [], professionals: [] }
   }
 }
 
@@ -101,5 +129,16 @@ export async function updateFeaturedCompanies(
 ): Promise<ApiResponse<FeaturedCompanyItem[]>> {
   return baseApi.put<FeaturedCompanyItem[]>("/featured/companies", {
     companyIds,
+  })
+}
+
+/**
+ * Admin: Update featured professionals (requires 5 to 7 professional IDs)
+ */
+export async function updateFeaturedProfessionals(
+  professionalIds: string[]
+): Promise<ApiResponse<FeaturedProfessionalItem[]>> {
+  return baseApi.put<FeaturedProfessionalItem[]>("/featured/professionals", {
+    professionalIds,
   })
 }

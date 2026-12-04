@@ -884,7 +884,11 @@ export default function UserPaymentPage() {
                     <div>
                       <p className="text-[10px] uppercase font-bold text-[var(--text-tertiary)]">Billing Plan</p>
                       <p className="font-semibold text-[var(--text-primary)] mt-0.5">
-                        {modalBillingCycle === "yearly" ? "Yearly (10% Discount)" : "Monthly"}
+                        {modalBillingCycle === "yearly"
+                          ? "Yearly (10% Discount)"
+                          : modalBillingCycle === "quarterly"
+                          ? "3 Months"
+                          : "Monthly"}
                       </p>
                     </div>
                     <div>
@@ -925,7 +929,7 @@ export default function UserPaymentPage() {
                       </span>
                     </p>
                     <p className="text-[11px] text-amber-800 mt-0.5">
-                      Choose monthly payment or save 10% with annual subscription.
+                      Choose monthly, 3-month, or save 10% with annual subscription.
                     </p>
                   </div>
                   <div className="inline-flex items-center p-1 rounded-xl bg-white border border-amber-200 shadow-2xs shrink-0">
@@ -939,6 +943,17 @@ export default function UserPaymentPage() {
                       }`}
                     >
                       Monthly
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setModalBillingCycle("quarterly")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        modalBillingCycle === "quarterly"
+                          ? "bg-[#0F1D3A] text-white shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      3 Months
                     </button>
                     <button
                       type="button"
@@ -964,7 +979,12 @@ export default function UserPaymentPage() {
                       Required Transfer Fee
                     </p>
                     <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                      {modalTargetCategory?.name} • {modalBillingCycle === "yearly" ? "Yearly Plan (10% Discount)" : "Monthly Plan"}
+                      {modalTargetCategory?.name} •{" "}
+                      {modalBillingCycle === "yearly"
+                        ? "Yearly Plan (10% Discount)"
+                        : modalBillingCycle === "quarterly"
+                        ? "3-Month Plan"
+                        : "Monthly Plan"}
                     </p>
                   </div>
                   <div className="text-right">

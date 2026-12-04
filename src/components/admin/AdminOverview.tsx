@@ -134,9 +134,9 @@ export default function AdminOverview() {
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">
             <span>✦</span> Homepage Curation
           </div>
-          <h3 className="font-serif text-lg font-bold">Featured Members & Companies</h3>
+          <h3 className="font-serif text-lg font-bold">Featured Members, Companies &amp; Professionals</h3>
           <p className="text-xs text-slate-300 max-w-xl">
-            Select and order the 5–7 members and 5–7 businesses spotlighted on the public landing page.
+            Select and order the 5–7 members, 5–7 businesses, and 5–7 professionals spotlighted on the public landing page.
           </p>
         </div>
         <button

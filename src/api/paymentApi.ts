@@ -8,7 +8,7 @@
 import { baseApi, ApiError } from "./baseApi"
 import type { ApiResponse } from "./types"
 
-export type BillingCycle = "monthly" | "yearly"
+export type BillingCycle = "monthly" | "quarterly" | "yearly"
 
 export const YEARLY_DISCOUNT_PERCENT = 10
 
@@ -21,12 +21,12 @@ export interface PlanPriceDetails {
   formattedPrice: string
   formattedOriginalPrice?: string
   formattedDiscount?: string
-  cycleLabel: "month" | "year"
+  cycleLabel: "month" | "3 months" | "year"
   billingNote: string
 }
 
 /**
- * Calculate pricing for monthly or yearly billing cycles.
+ * Calculate pricing for monthly, 3-month (quarterly), or yearly billing cycles.
  * Yearly subscription offers a 10% discount on the full 12-month amount.
  */
 export function calculatePlanPrice(
@@ -53,6 +53,21 @@ export function calculatePlanPrice(
     }
   }
 
+  if (cycle === "quarterly") {
+    const quarterlyTotal = monthlyAmount * 3
+
+    return {
+      amount: quarterlyTotal,
+      originalAmount: quarterlyTotal,
+      discountAmount: 0,
+      discountPercent: 0,
+      monthlyEquivalent: monthlyAmount,
+      formattedPrice: `ETB ${quarterlyTotal.toLocaleString()}`,
+      cycleLabel: "3 months",
+      billingNote: `Billed every 3 months (ETB ${monthlyAmount.toLocaleString()}/mo)`,
+    }
+  }
+
   return {
     amount: monthlyAmount,
     originalAmount: monthlyAmount,
@@ -70,7 +85,7 @@ export const BILLING_CYCLE_STORAGE_KEY = "kbn_selected_billing_cycle"
 export function getStoredBillingCycle(): BillingCycle {
   if (typeof window === "undefined") return "monthly"
   const stored = sessionStorage.getItem(BILLING_CYCLE_STORAGE_KEY)
-  if (stored === "yearly" || stored === "monthly") return stored
+  if (stored === "yearly" || stored === "quarterly" || stored === "monthly") return stored
   return "monthly"
 }
 
