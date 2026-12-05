@@ -1457,8 +1457,15 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ForgotPasswordPage />} />
 
-        {/* Voluntary Love Gift Payment Gateway (accessible to members & visitors) */}
-        <Route path="/love-gift" element={<LoveGiftPage />} />
+        {/* Voluntary Love Gift Payment Gateway */}
+        <Route
+          path="/love-gift"
+          element={
+            <ProtectedRoute>
+              <LoveGiftPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Payment Verification & Receiver Gateway */}
         <Route
@@ -1512,10 +1519,24 @@ export default function App() {
 
         {/* Landing Page (unauthenticated -> MemberSelectionPage, non-active -> payment/account-status, active -> HomePage) */}
         <Route path="/" element={<LandingRoute />} />
-        <Route path="/about" element={<AboutPage />} />
+        <Route
+          path="/about"
+          element={
+            <ProtectedRoute>
+              <AboutPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Companies Directory & Management */}
-        <Route path="/companies" element={<CompaniesPage />} />
+        <Route
+          path="/companies"
+          element={
+            <ProtectedRoute>
+              <CompaniesPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/companies/new"
           element={
@@ -1532,7 +1553,14 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/companies/:id" element={<CompanyDetailsPage />} />
+        <Route
+          path="/companies/:id"
+          element={
+            <ProtectedRoute>
+              <CompanyDetailsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/companies/:id/edit"
           element={
@@ -1543,7 +1571,14 @@ export default function App() {
         />
 
         {/* Professionals Directory & Registration */}
-        <Route path="/professionals" element={<ProfessionalsPage />} />
+        <Route
+          path="/professionals"
+          element={
+            <ProtectedRoute>
+              <ProfessionalsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/professionals/new"
           element={
@@ -1552,15 +1587,64 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/professionals/:id" element={<ProfessionalsPage />} />
+        <Route
+          path="/professionals/:id"
+          element={
+            <ProtectedRoute>
+              <ProfessionalsPage />
+            </ProtectedRoute>
+          }
+        />
 
-        {/* Public Content Sections */}
-        <Route path="/people" element={<PublicPageWrapper page="people" />} />
-        <Route path="/people/:id" element={<PublicPageWrapper page="people" />} />
-        <Route path="/events" element={<PublicPageWrapper page="events" />} />
-        <Route path="/events/:id" element={<PublicPageWrapper page="events" />} />
-        <Route path="/articles" element={<PublicPageWrapper page="articles" />} />
-        <Route path="/articles/:id" element={<PublicPageWrapper page="articles" />} />
+        {/* Protected Content Sections */}
+        <Route
+          path="/people"
+          element={
+            <ProtectedRoute>
+              <PublicPageWrapper page="people" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/people/:id"
+          element={
+            <ProtectedRoute>
+              <PublicPageWrapper page="people" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/events"
+          element={
+            <ProtectedRoute>
+              <PublicPageWrapper page="events" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/events/:id"
+          element={
+            <ProtectedRoute>
+              <PublicPageWrapper page="events" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/articles"
+          element={
+            <ProtectedRoute>
+              <PublicPageWrapper page="articles" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/articles/:id"
+          element={
+            <ProtectedRoute>
+              <PublicPageWrapper page="articles" />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Main Dashboard Dispatcher */}
         <Route
@@ -1687,7 +1771,14 @@ export default function App() {
         </Route>
 
         {/* Catch-all 404 */}
-        <Route path="*" element={<NotFoundPage />} />
+        <Route
+          path="*"
+          element={
+            <ProtectedRoute>
+              <NotFoundPage />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   )

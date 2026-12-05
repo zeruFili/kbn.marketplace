@@ -43,40 +43,23 @@ export default function ProtectedRoute({
     )
   }
 
-  // 1. Unauthenticated users choose their member path before authentication
+  // 1. Unauthenticated users are redirected to the landing page
   if (!user) {
-    return <Navigate to="/membership" state={{ from: location }} replace />
+    return <Navigate to="/" state={{ from: location }} replace />
   }
 
   const currentStatus = (user.status || "pending").toLowerCase() as UserStatus
 
-  // 2. Suspended users are completely blocked from application & payment; can only view suspension status/logout
-  if (currentStatus === "suspended") {
-    if (allowStatus?.includes("suspended")) {
-      return <>{children}</>
-    }
-    return <Navigate to="/account-status" replace />
-  }
-
-  // 3. PENDING and INACTIVE users can ONLY access logout and payment verification routes
-  if (currentStatus === "pending" || currentStatus === "inactive") {
-    if (allowStatus && allowStatus.includes(currentStatus)) {
-      return <>{children}</>
-    }
-    return <Navigate to="/payment" replace />
-  }
-
-  // 4. Any other non-active status is also blocked from active-only routes
+  // 2. Non-active users are blocked from protected routes unless their status is explicitly allowed
   if (currentStatus !== "active") {
-    if (allowStatus && allowStatus.includes(currentStatus)) {
+    if (allowStatus?.includes(currentStatus)) {
       return <>{children}</>
     }
-    return <Navigate to="/account-status" replace />
+    return <Navigate to="/" state={{ from: location }} replace />
   }
 
-  // 5. ACTIVE users: if on account-status or payment view without explicitly needing it, allow or route to home
+  // 3. ACTIVE users: if route is strictly for non-active statuses, redirect to landing page
   if (allowStatus && !allowStatus.includes("active")) {
-    // If route was strictly for pending/suspended and user is now active, redirect home
     return <Navigate to="/" replace />
   }
 
