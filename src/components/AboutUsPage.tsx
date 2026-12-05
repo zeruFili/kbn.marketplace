@@ -330,13 +330,6 @@ export default function AboutUsPage({ onBack }: { onBack: () => void }) {
                 </p>
                 <AchievementList
                   items={ACHIEVEMENT_DATA[achieveTab].items}
-                  amharic={
-                    "amharic" in ACHIEVEMENT_DATA[achieveTab]
-                      ? (ACHIEVEMENT_DATA[
-                          achieveTab
-                        ] as typeof ACHIEVEMENT_DATA.hawassa).amharic
-                      : undefined
-                  }
                 />
               </div>
               <div className="grid grid-cols-2 gap-2 sm:gap-3">

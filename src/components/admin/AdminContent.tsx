@@ -536,7 +536,7 @@ function AdminContentForm({
 
     if (!form.title.trim() || !form.image.trim()) return
     onSubmit({
-      id: `admin-${kind.slice(0, -1)}-${Date.now()}`,
+      id: `admin-${String(kind).slice(0, -1)}-${Date.now()}`,
       featuredImage: form.image,
       title: form.title,
       topic: form.topic,

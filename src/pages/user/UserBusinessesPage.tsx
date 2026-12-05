@@ -6,9 +6,9 @@ import {
   fetchCompanyById,
   updateCompanyApi,
   deleteCompanyApi,
-  resolveFileUrl,
   type CompanyApiResponse,
 } from "../../api/companyApi"
+import { resolveFileUrl } from "../../api/baseApi"
 import {
   fetchActiveCategoriesApi,
   type CategoryApiItem,

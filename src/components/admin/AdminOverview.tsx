@@ -10,9 +10,9 @@ import { fetchAdminUsersApi } from "../../api/userApi"
 import { fetchCategoriesApi } from "../../api/categoryApi"
 import {
   fetchAdminCompaniesApi,
-  resolveFileUrl,
   type CompanyApiResponse,
 } from "../../api/companyApi"
+import { resolveFileUrl } from "../../api/baseApi"
 
 interface Counts {
   applications: number

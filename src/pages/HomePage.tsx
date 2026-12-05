@@ -5,7 +5,7 @@ import Navbar from "../components/Navbar"
 import { CompanyCard } from "../components/CompanyProfile"
 import {
   fetchCompanies,
-  resolveFileUrl,
+  mapApiResponseToCompany,
   type Company,
 } from "../api/companyApi"
 import {
@@ -203,28 +203,10 @@ export default function HomePage() {
       if (featured && featured.length > 0) {
         const mapped: Company[] = featured
           .filter((fc) => Boolean(fc.company))
-          .map((fc) => {
-            const c = fc.company
-            return {
-              id: c.id,
-              name: c.company_name,
-              tagline: c.description?.slice(0, 80) || "",
-              description: c.description,
-              logo: c.company_logo ? resolveFileUrl(c.company_logo) : undefined,
-              coverImage: c.cover_image ? resolveFileUrl(c.cover_image) : undefined,
-              businessCategory: c.business_category?.name || "General",
-              categoryId: c.business_category_id,
-              industry: c.business_category?.name || "Business",
-              location: c.physical_address,
-              phone: c.phone_number,
-              email: c.email,
-              website: c.website || "",
-              status: c.status || "active",
-              is_active: c.is_active,
-              featured: true,
-              created_at: c.created_at,
-            }
-          })
+          .map((fc) => ({
+            ...mapApiResponseToCompany(fc.company),
+            featured: true,
+          }))
         setCompanies(mapped)
       } else {
         const res = await fetchCompanies({ limit: 7, is_active: true })

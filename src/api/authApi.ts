@@ -238,5 +238,5 @@ export interface SetPasswordResponseData {
 export async function setPasswordApi(
   payload: SetPasswordPayload
 ): Promise<ApiResponse<SetPasswordResponseData>> {
-  return baseApi.post<SetPasswordResponseData>("/auth/set-password", payload)
+  return baseApi.post<SetPasswordResponseData>("/auth/set-password", { ...payload })
 }

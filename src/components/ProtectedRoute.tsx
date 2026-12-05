@@ -66,7 +66,15 @@ export default function ProtectedRoute({
     return <Navigate to="/payment" replace />
   }
 
-  // 4. ACTIVE users: if on account-status or payment view without explicitly needing it, allow or route to home
+  // 4. Any other non-active status is also blocked from active-only routes
+  if (currentStatus !== "active") {
+    if (allowStatus && allowStatus.includes(currentStatus)) {
+      return <>{children}</>
+    }
+    return <Navigate to="/account-status" replace />
+  }
+
+  // 5. ACTIVE users: if on account-status or payment view without explicitly needing it, allow or route to home
   if (allowStatus && !allowStatus.includes("active")) {
     // If route was strictly for pending/suspended and user is now active, redirect home
     return <Navigate to="/" replace />

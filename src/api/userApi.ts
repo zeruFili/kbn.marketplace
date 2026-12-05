@@ -230,8 +230,8 @@ export function mapUserToProfileData(u: UserProfileResponse): UserProfileData {
       if (activeUserJson) {
         const parsed = JSON.parse(activeUserJson)
         const isSelf =
-          (Boolean(u.email) && Boolean(parsed.email) && u.email.toLowerCase() === parsed.email.toLowerCase()) ||
-          (Boolean(u.id) && Boolean(parsed.id) && u.id === parsed.id)
+          Boolean(u.email && parsed.email && u.email.toLowerCase() === parsed.email.toLowerCase()) ||
+          Boolean(u.id && parsed.id && u.id === parsed.id)
         if (isSelf && (parsed.membershipCategory || parsed.membership_category)) {
           membershipCat = parsed.membershipCategory || parsed.membership_category
         }

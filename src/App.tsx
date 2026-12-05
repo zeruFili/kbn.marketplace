@@ -1399,6 +1399,50 @@ function PublicPageWrapper({ page }: { page: PublicPage }) {
   )
 }
 
+function LandingRoute() {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[var(--surface-alt)] flex items-center justify-center">
+        <svg
+          className="w-8 h-8 animate-spin text-[var(--brand)]"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+          />
+          <path
+            className="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+          />
+        </svg>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <MemberSelectionPage />
+  }
+
+  const currentStatus = (user.status || "pending").toLowerCase()
+  if (currentStatus === "suspended") {
+    return <Navigate to="/account-status" replace />
+  }
+  if (currentStatus !== "active") {
+    return <Navigate to="/payment" replace />
+  }
+
+  return <HomePage />
+}
+
 export default function App() {
   const rawBase = import.meta.env.BASE_URL.replace(/\/$/, "")
   const basename = rawBase && rawBase !== "/" ? rawBase : undefined
@@ -1466,8 +1510,8 @@ export default function App() {
           }
         />
 
-        {/* Public Landing Page & About */}
-        <Route path="/" element={<HomePage />} />
+        {/* Landing Page (unauthenticated -> MemberSelectionPage, non-active -> payment/account-status, active -> HomePage) */}
+        <Route path="/" element={<LandingRoute />} />
         <Route path="/about" element={<AboutPage />} />
 
         {/* Companies Directory & Management */}

@@ -11,9 +11,9 @@ import {
 } from "../../api/categoryApi"
 import {
   fetchCompanies,
-  resolveFileUrl,
   type CompanyApiResponse,
 } from "../../api/companyApi"
+import { resolveFileUrl } from "../../api/baseApi"
 import {
   fetchProfessionalsApi,
   resolveProfessionalAssetUrl,

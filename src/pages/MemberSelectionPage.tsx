@@ -1,10 +1,23 @@
-import { Link, useLocation } from "react-router-dom"
+import { Link, Navigate, useLocation } from "react-router-dom"
+import { useAuth } from "../auth/AuthContext"
 
 const kbnLogo = `${import.meta.env.BASE_URL}kbn-logo.jpg`
 
 export default function MemberSelectionPage() {
+  const { user, loading } = useAuth()
   const location = useLocation()
   const returnLocation = location.state
+
+  if (!loading && user) {
+    const currentStatus = (user.status || "pending").toLowerCase()
+    if (currentStatus === "suspended") {
+      return <Navigate to="/account-status" replace />
+    }
+    if (currentStatus !== "active") {
+      return <Navigate to="/payment" replace />
+    }
+    return <Navigate to="/" replace />
+  }
 
   return (
     <main

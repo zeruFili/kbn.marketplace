@@ -3,11 +3,10 @@
  * Uses centralized baseApi for communication with backend company routes.
  */
 
-import { baseApi, API_BASE_URL, resolveAssetUrl } from "./baseApi"
+import { baseApi, resolveFileUrl } from "./baseApi"
 import type { ApiResponse } from "./types"
+import type { Company, Category } from "../data/companies"
 export type { Company, Category } from "../data/companies"
-
-export const API_BASE = API_BASE_URL
 
 export type CompanyStatusValue = "pending" | "active" | "inactive" | "suspended"
 export type CompanyVerificationStatusValue = "pending" | "verified" | "rejected"
@@ -284,8 +283,6 @@ export async function submitCompanyCreation(
 
   return res
 }
-
-export const resolveFileUrl = resolveAssetUrl
 
 export async function fetchMyCompanies(): Promise<CompanyApiResponse[]> {
   try {

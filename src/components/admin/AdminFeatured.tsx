@@ -16,7 +16,7 @@ import {
 } from "../../api/userApi"
 import {
   fetchCompanies,
-  resolveFileUrl,
+  mapApiResponseToCompany,
   type Company,
 } from "../../api/companyApi"
 import {
@@ -138,27 +138,8 @@ export default function AdminFeatured() {
         } else if (fc.company) {
           // If not in first page, use company payload
           const fallback: Company = {
-            id: fc.company.id,
-            name: fc.company.company_name,
-            tagline: fc.company.description?.slice(0, 80) || "",
-            description: fc.company.description,
-            logo: fc.company.company_logo
-              ? resolveFileUrl(fc.company.company_logo)
-              : undefined,
-            coverImage: fc.company.cover_image
-              ? resolveFileUrl(fc.company.cover_image)
-              : undefined,
-            businessCategory: fc.company.business_category?.name || "General",
-            categoryId: fc.company.business_category_id,
-            industry: fc.company.business_category?.name || "Business",
-            location: fc.company.physical_address,
-            phone: fc.company.phone_number,
-            email: fc.company.email,
-            website: fc.company.website || "",
-            status: fc.company.status || "active",
-            is_active: fc.company.is_active,
+            ...mapApiResponseToCompany(fc.company),
             featured: true,
-            created_at: fc.company.created_at,
           }
           orderedCompanies.push(fallback)
           featuredIds.push(fallback.id)
@@ -437,8 +418,8 @@ export default function AdminFeatured() {
     return availableCompanies.filter((c) => {
       const name = (c.name || "").toLowerCase()
       const email = (c.email || "").toLowerCase()
-      const cat = (c.businessCategory || "").toLowerCase()
-      const loc = (c.location || "").toLowerCase()
+      const cat = (c.category || "").toLowerCase()
+      const loc = (c.address || "").toLowerCase()
       return (
         name.includes(term) ||
         email.includes(term) ||
@@ -1051,14 +1032,14 @@ export default function AdminFeatured() {
                               <h4 className="text-xs font-bold text-[var(--text-primary)] truncate">
                                 {company.name}
                               </h4>
-                              {company.businessCategory && (
+                              {company.category && (
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--surface-alt)] text-[var(--text-secondary)] border border-[var(--border-light)]">
-                                  {company.businessCategory}
+                                  {company.category}
                                 </span>
                               )}
                             </div>
                             <p className="text-[11px] text-[var(--text-tertiary)] truncate">
-                              {[company.email, company.location]
+                              {[company.email, company.address]
                                 .filter(Boolean)
                                 .join(" • ") || "No contact info"}
                             </p>
@@ -1167,14 +1148,14 @@ export default function AdminFeatured() {
                               <h4 className="text-xs font-semibold text-[var(--text-primary)] truncate">
                                 {company.name}
                               </h4>
-                              {company.businessCategory && (
+                              {company.category && (
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--surface-alt)] text-[var(--text-secondary)]">
-                                  {company.businessCategory}
+                                  {company.category}
                                 </span>
                               )}
                             </div>
                             <p className="text-[11px] text-[var(--text-tertiary)] truncate">
-                              {company.email || company.location || "No details"}
+                              {company.email || company.address || "No details"}
                             </p>
                           </div>
                         </div>

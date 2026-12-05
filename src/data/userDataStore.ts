@@ -582,9 +582,11 @@ export function updateUserContent<T extends UserContentItem>(
   updates: Partial<T>,
 ) {
   const current = getUserDashboardData(email, {
+    id: "",
     email,
     name: "",
     role: "user",
+    status: "active",
     avatar: "",
   })
   const nextItems = current[type].map((item) =>
@@ -606,9 +608,11 @@ export function createUserContent<T extends UserContentItem>(
   item: T,
 ) {
   const current = getUserDashboardData(email, {
+    id: "",
     email,
     name: "",
     role: "user",
+    status: "active",
     avatar: "",
   })
   const stored = JSON.parse(
@@ -627,9 +631,11 @@ export function deleteUserContent(
   id: string,
 ) {
   const current = getUserDashboardData(email, {
+    id: "",
     email,
     name: "",
     role: "user",
+    status: "active",
     avatar: "",
   })
   const nextItems = current[type].filter((item) => item.id !== id)

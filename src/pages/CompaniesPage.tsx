@@ -64,7 +64,7 @@ export default function CompaniesPage({
           c.name.toLowerCase().includes(q) ||
           c.description.toLowerCase().includes(q) ||
           (c.category || "").toLowerCase().includes(q) ||
-          (c.city || "").toLowerCase().includes(q) ||
+          (c.address || "").toLowerCase().includes(q) ||
           c.tags.some((t) => t.toLowerCase().includes(q))
       )
     }
@@ -171,13 +171,12 @@ export default function CompaniesPage({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start animate-stagger">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-stagger">
             {dirFiltered.map((c) => (
               <CompanyCard
                 key={c.id}
                 company={c}
                 onClick={() => handleCardClick(c)}
-                dynamicHeight
               />
             ))}
           </div>

@@ -462,7 +462,7 @@ export function CompanyCardMedia({
 
   return (
     <div
-      className={`relative ${heightClass} bg-[var(--brand-dark)] overflow-hidden`}
+      className={`relative ${heightClass} shrink-0 bg-[var(--brand-dark)] overflow-hidden`}
     >
       {hasCover ? (
         <>

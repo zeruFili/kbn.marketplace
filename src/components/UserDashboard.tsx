@@ -13,9 +13,9 @@ import {
   fetchMyCompanies,
   updateCompanyApi,
   deleteCompanyApi,
-  resolveFileUrl,
   type CompanyApiResponse,
 } from "../api/companyApi"
+import { resolveFileUrl } from "../api/baseApi"
 import {
   getUserReviews,
   updateUserReview,
@@ -1220,110 +1220,6 @@ function EditField({
         )}
       </span>
     </label>
-  )
-  return (
-    <div className="animate-fade-in">
-      <DetailHeader
-        title={form.title}
-        onBack={onBack}
-        editing={editing}
-        onEdit={() => setEditing(true)}
-        onSave={save}
-        onCancel={() => {
-          setForm(item)
-          setEditing(false)
-        }}
-      />
-      <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border-light)] overflow-hidden">
-        <img
-          src={form.featuredImage}
-          alt=""
-          className="w-full h-56 object-cover"
-        />
-        <div className="p-6 md:p-8">
-          {editing ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <EditField
-                label="Title"
-                value={form.title}
-                onChange={(value) => update("title", value)}
-              />
-              <EditField
-                label="Topic"
-                value={form.topic}
-                onChange={(value) => update("topic", value)}
-              />
-              <EditField
-                label="Featured image URL"
-                value={form.featuredImage}
-                onChange={(value) => update("featuredImage", value)}
-              />
-              <EditField
-                label="Author"
-                value={form.author}
-                onChange={(value) => update("author", value)}
-              />
-              <DetailField
-                label="Published date"
-                value={form.publishedDate}
-                locked
-              />
-              <EditField
-                label="Status"
-                value={form.status}
-                onChange={(value) =>
-                  update("status", value as UserArticleData["status"])
-                }
-              />
-              <EditField
-                label="Visibility"
-                value={form.visibility}
-                onChange={(value) =>
-                  update("visibility", value as UserArticleData["visibility"])
-                }
-              />
-              <div className="sm:col-span-2">
-                <EditField
-                  label="Excerpt"
-                  value={form.excerpt}
-                  onChange={(value) => update("excerpt", value)}
-                  multiline
-                />
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-dark)]">
-                    {form.topic}
-                  </p>
-                  <h1 className="font-serif text-3xl text-[var(--text-primary)] mt-1">
-                    {form.title}
-                  </h1>
-                </div>
-                <StatusBadge status={form.status} />
-              </div>
-              <p className="text-base text-[var(--text-secondary)] leading-relaxed mb-7">
-                {form.excerpt}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <DetailField
-                  label="Published date"
-                  value={form.publishedDate}
-                  locked
-                />
-                <DetailField label="Visibility" value={form.visibility} />
-                <DetailField
-                  label="Content type"
-                  value="Article"
-                />
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
   )
 }
 

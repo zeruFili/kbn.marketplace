@@ -4,10 +4,10 @@ import {
   fetchAdminCompanyById,
   updateCompanyStatusApi,
   updateCompanyVerificationStatusApi,
-  resolveFileUrl,
   type CompanyApiResponse,
   type CompanyVerificationStatusValue,
 } from "../../api/companyApi"
+import { resolveFileUrl } from "../../api/baseApi"
 import {
   fetchAdminUserById,
   type UserProfileResponse,

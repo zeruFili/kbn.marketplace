@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom"
 import {
   fetchAdminCompaniesApi,
   updateCompanyStatusApi,
-  resolveFileUrl,
   type CompanyApiResponse,
 } from "../../api/companyApi"
+import { resolveFileUrl } from "../../api/baseApi"
 import {
   fetchCategoriesApi,
   type CategoryApiItem,
